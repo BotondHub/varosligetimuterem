@@ -1,0 +1,8 @@
+{
+  "name": "Városligeti Nyitott Műterem",
+  "description": "Városligeti Nyitott Műterem — Rajziskola Másképp. Várunk mindenkit 1-100 éves korig Varga Zsófia műtermébe.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

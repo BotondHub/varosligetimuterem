@@ -1,0 +1,194 @@
+@import "tailwindcss";
+
+:root {
+  --global-palette1: #1283c0;
+  --global-palette2: #d80004;
+  --global-palette3: #3e3e3e;
+  --global-palette4: #2d3748;
+  --global-palette5: #4a5568;
+  --global-palette6: #718096;
+  --global-palette7: #edf2f7;
+  --global-palette8: #f7fafc;
+  --global-palette9: #ffffff;
+  --global-palette-btn-bg: #ce0508;
+  --global-palette-btn-bg-hover: #940507;
+  --global-body-font-family: "Times New Roman", Times, serif;
+  --global-heading-font-family: "Roboto", sans-serif;
+  --global-content-width: 1290px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--global-palette8);
+  color: var(--global-palette3);
+  font-family: var(--global-body-font-family);
+  font-size: 21px;
+  line-height: 1.2;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+.font-heading {
+  font-family: var(--global-heading-font-family);
+}
+
+.font-serif-body {
+  font-family: var(--global-body-font-family);
+}
+
+.hero-text-shadow {
+  text-shadow: 1px 2px 3px rgba(26, 32, 44, 0.52);
+}
+
+.parallax-bg {
+  background-size: cover;
+  background-position: 50% 24%;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+@media (max-width: 1024px) {
+  .parallax-bg {
+    background-attachment: scroll;
+  }
+}
+
+@keyframes fadeInHeroOverlay {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-hero-fade {
+  animation: fadeInHeroOverlay 1.2s ease-in forwards;
+}
+
+/* WordPress / Kadence block content fidelity styles */
+.wp-rendered-content {
+  font-family: var(--global-body-font-family);
+  color: #3e3e3e;
+  font-size: 21px;
+  line-height: 1.5;
+}
+
+.wp-rendered-content p {
+  margin-bottom: 1.2em;
+}
+
+.wp-rendered-content p:last-child {
+  margin-bottom: 0;
+}
+
+.wp-rendered-content h1,
+.wp-rendered-content h2,
+.wp-rendered-content h3,
+.wp-rendered-content h4 {
+  font-family: var(--global-heading-font-family);
+  color: #3e3e3e;
+  margin-bottom: 0.6em;
+  line-height: 1.35;
+}
+
+.wp-rendered-content h1 {
+  font-size: 32px;
+}
+
+.wp-rendered-content h2 {
+  font-size: 28px;
+}
+
+.wp-rendered-content h2.has-text-align-center {
+  text-align: center;
+  font-weight: 700;
+  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+  letter-spacing: 0.02em;
+  margin-top: 2.5rem;
+  margin-bottom: 0.25rem;
+  padding-inline: 0.5rem;
+}
+
+.wp-rendered-content h3 {
+  font-size: 24px;
+}
+
+.wp-rendered-content a {
+  color: #1283c0;
+  text-decoration: none;
+}
+
+.wp-rendered-content a:hover {
+  text-decoration: underline;
+}
+
+.wp-rendered-content ul.wp-block-list {
+  list-style: disc;
+  padding-left: 1.6rem;
+  margin-bottom: 1.2em;
+}
+
+.wp-rendered-content .kt-row-column-wrap {
+  display: grid;
+  gap: 2rem;
+}
+
+.wp-rendered-content .kt-has-2-columns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.wp-rendered-content .kt-has-3-columns {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.wp-rendered-content .kt-has-1-columns,
+.wp-rendered-content .kt-row-column-wrap.kt-row-layout-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.wp-rendered-content .kt-row-column-wrap.kt-row-layout-right-golden {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr);
+}
+
+.wp-rendered-content .kt-row-valign-middle {
+  align-items: center;
+}
+
+@media (max-width: 767px) {
+  .wp-rendered-content .kt-has-2-columns,
+  .wp-rendered-content .kt-has-3-columns,
+  .wp-rendered-content .kt-row-column-wrap.kt-row-layout-right-golden {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.wp-rendered-content .wp-block-embed-youtube .wp-block-embed__wrapper {
+  position: relative;
+  padding-bottom: 56.25%;
+  height: 0;
+  overflow: hidden;
+}
+
+.wp-rendered-content .wp-block-embed-youtube iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.wp-rendered-content figure img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.wp-rendered-content hr {
+  border: 0;
+  border-top: 1px solid #3e3e3e;
+  margin: 1.5rem 0;
+}
