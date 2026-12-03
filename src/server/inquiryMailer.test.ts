@@ -11,6 +11,7 @@ import {
   resolveMailTransportConfig,
   sendInquiryEmail,
   validateAndNormalizeInquiryPayload,
+  verifySmtpTransport,
   type NormalizedInquiry,
 } from './inquiryMailer';
 
@@ -358,4 +359,76 @@ test('SlidingWindowRateLimiter enforces per-IP threshold and resets after window
   assert.ok(blocked.retryAfterSec >= 57);
   assert.equal(limiter.check('5.6.7.8', 4000).allowed, true);
   assert.equal(limiter.check('1.2.3.4', 62_000).allowed, true);
+});
+
+test('resolveMailTransportConfig normalizes outer quotes and 16-char Gmail App Password spaces', () => {
+  const cfg = resolveMailTransportConfig({
+    SMTP_HOST: '"smtp.gmail.com"',
+    SMTP_PORT: '"465"',
+    SMTP_SECURE: '"true"',
+    SMTP_USER: '"varosligetimuterem@gmail.com"',
+    SMTP_PASS: '"abcd efgh ijkl mnop"',
+    SMTP_FROM: '"Városligeti Nyitott Műterem <varosligetimuterem@gmail.com>"',
+    INQUIRY_TO_EMAIL: '"varosligetimuterem@gmail.com"',
+  });
+  assert.equal(cfg.configured, true);
+  assert.equal(cfg.smtp?.host, 'smtp.gmail.com');
+  assert.equal(cfg.smtp?.port, 465);
+  assert.equal(cfg.smtp?.secure, true);
+  assert.equal(cfg.smtp?.pass, 'abcdefghijklmnop');
+  assert.equal(cfg.from, 'Városligeti Nyitott Műterem <varosligetimuterem@gmail.com>');
+});
+
+test('verifySmtpTransport validates live TCP SMTP handshake and redacts secrets on errors', async () => {
+  const unconfigured = await verifySmtpTransport({ env: {} });
+  assert.equal(unconfigured.ok, false);
+  assert.equal(unconfigured.code, 'MAIL_NOT_CONFIGURED');
+
+  const smtp = await startMockSmtpServer();
+  try {
+    const okRes = await verifySmtpTransport({
+      env: {
+        SMTP_HOST: '127.0.0.1',
+        SMTP_PORT: String(smtp.port),
+        SMTP_SECURE: 'false',
+        SMTP_USER: 'varosligetimuterem@gmail.com',
+        SMTP_PASS: 'test-secret-token',
+      },
+    });
+    assert.equal(okRes.ok, true);
+    assert.equal(okRes.configured, true);
+    assert.equal(okRes.host, '127.0.0.1');
+  } finally {
+    await smtp.close();
+  }
+
+  const fakeSecret = 'supersecretapppass';
+  const authErrRes = await verifySmtpTransport({
+    env: {
+      SMTP_HOST: 'smtp.gmail.com',
+      SMTP_PORT: '465',
+      SMTP_SECURE: 'true',
+      SMTP_USER: 'varosligetimuterem@gmail.com',
+      SMTP_PASS: fakeSecret,
+    },
+    createSmtpTransport: (() => ({
+      verify: async () => {
+        const err = new Error(`Invalid credentials for ${fakeSecret}`) as Error & {
+          code?: string;
+          responseCode?: number;
+          command?: string;
+        };
+        err.code = 'EAUTH';
+        err.responseCode = 535;
+        err.command = 'AUTH PLAIN';
+        throw err;
+      },
+    })) as unknown as typeof import('nodemailer').createTransport,
+  });
+  assert.equal(authErrRes.ok, false);
+  assert.equal(authErrRes.code, 'EAUTH');
+  assert.equal(authErrRes.responseCode, 535);
+  assert.equal(authErrRes.command, 'AUTH PLAIN');
+  assert.equal(authErrRes.diagnostic.includes(fakeSecret), false);
+  assert.ok(authErrRes.diagnostic.includes('[REDACTED]'));
 });

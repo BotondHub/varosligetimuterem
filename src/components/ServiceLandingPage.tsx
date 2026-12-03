@@ -159,7 +159,6 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
       });
       onInquirySuccess({
         inquiryId: submitted.inquiryId,
-        accessToken: submitted.accessToken,
         serviceName: page.serviceName,
       });
     } catch (err) {

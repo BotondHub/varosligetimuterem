@@ -35,7 +35,7 @@ export default function App() {
   const [currentSearch, setCurrentSearch] = useState<string>(
     () => window.location.search
   );
-  const [thankYouAccessToken, setThankYouAccessToken] = useState<string | null>(
+  const [lastInquiry, setLastInquiry] = useState<InquirySuccessPayload | null>(
     null
   );
 
@@ -63,16 +63,8 @@ export default function App() {
   };
 
   const handleInquirySuccess = (payload: InquirySuccessPayload) => {
-    setThankYouAccessToken(payload.accessToken);
+    setLastInquiry(payload);
     navigate('/koszonom/');
-  };
-
-  const handleThankYouUnauthorized = () => {
-    setThankYouAccessToken(null);
-    window.history.replaceState({}, '', '/erdeklodes/');
-    setCurrentPath('/erdeklodes/');
-    setCurrentSearch('');
-    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const isThankYou = currentPath === '/koszonom/';
@@ -143,7 +135,7 @@ export default function App() {
       );
     }
 
-    // Unified protected Thank You page (/koszonom/)
+    // Unified Thank You page (/koszonom/) with noindex
     if (isThankYou) {
       return (
         <>
@@ -154,8 +146,7 @@ export default function App() {
             onNavigate={navigate}
           />
           <ThankYouPage
-            accessToken={thankYouAccessToken}
-            onUnauthorized={handleThankYouUnauthorized}
+            lastInquiry={lastInquiry}
             onReturnHome={() => navigate('/')}
           />
         </>

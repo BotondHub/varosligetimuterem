@@ -1,94 +1,28 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { trackConversionEvent } from '../utils/analytics';
+import type { InquirySuccessPayload } from './InquiryForm';
 
 interface ThankYouPageProps {
-  accessToken: string | null;
-  onUnauthorized: () => void;
+  lastInquiry?: InquirySuccessPayload | null;
   onReturnHome: () => void;
 }
 
-interface VerifiedSessionData {
-  inquiryId: string;
-  serviceName: string | null;
-}
-
 export const ThankYouPage: React.FC<ThankYouPageProps> = ({
-  accessToken,
-  onUnauthorized,
+  lastInquiry,
   onReturnHome,
 }) => {
-  const [status, setStatus] = useState<'verifying' | 'authorized'>('verifying');
-  const [verifiedData, setVerifiedData] = useState<VerifiedSessionData | null>(null);
   const trackedIdsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
-    let cancelled = false;
-    const controller = new AbortController();
-
-    async function verifyAccess() {
-      try {
-        const headers: Record<string, string> = {};
-        if (accessToken) {
-          headers.Authorization = `Bearer ${accessToken}`;
-        }
-        const res = await fetch('/api/thank-you-access', {
-          method: 'GET',
-          credentials: 'same-origin',
-          headers,
-          signal: controller.signal,
-        });
-        const data = await res.json().catch(() => null);
-        if (cancelled) return;
-        if (
-          !res.ok ||
-          !data ||
-          data.authorized !== true ||
-          typeof data.inquiryId !== 'string'
-        ) {
-          onUnauthorized();
-          return;
-        }
-        setVerifiedData({
-          inquiryId: data.inquiryId,
-          serviceName: typeof data.serviceName === 'string' ? data.serviceName : null,
-        });
-        setStatus('authorized');
-        if (!trackedIdsRef.current.has(data.inquiryId)) {
-          trackedIdsRef.current.add(data.inquiryId);
-          trackConversionEvent('thank_you_page_view', {
-            inquiry_id: data.inquiryId,
-            ...(typeof data.serviceName === 'string'
-              ? { service: data.serviceName }
-              : {}),
-          });
-        }
-      } catch {
-        if (!cancelled) {
-          onUnauthorized();
-        }
-      }
+    if (lastInquiry && !trackedIdsRef.current.has(lastInquiry.inquiryId)) {
+      trackedIdsRef.current.add(lastInquiry.inquiryId);
+      trackConversionEvent('thank_you_page_view', {
+        inquiry_id: lastInquiry.inquiryId,
+        ...(lastInquiry.serviceName ? { service: lastInquiry.serviceName } : {}),
+      });
     }
-
-    verifyAccess();
-
-    return () => {
-      cancelled = true;
-      controller.abort();
-    };
-  }, [accessToken, onUnauthorized]);
-
-  if (status !== 'authorized' || !verifiedData) {
-    return (
-      <main id="main" className="w-full max-w-[1290px] mx-auto px-6 py-12 md:py-20">
-        <div className="bg-white p-8 md:p-14 shadow-[0_15px_15px_-10px_rgba(0,0,0,0.05)] max-w-[780px] mx-auto text-center">
-          <p className="font-serif-body text-[20px] text-[#4a5568] m-0">
-            Ellenőrzés folyamatban...
-          </p>
-        </div>
-      </main>
-    );
-  }
+  }, [lastInquiry]);
 
   return (
     <main id="main" className="w-full max-w-[1290px] mx-auto px-6 py-10 md:py-16">

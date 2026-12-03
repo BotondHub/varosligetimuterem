@@ -17,7 +17,6 @@ export interface InquirySubmissionInput {
 
 export interface InquirySubmissionResponse {
   inquiryId: string;
-  accessToken: string;
   serviceName?: string;
 }
 
@@ -82,7 +81,6 @@ export async function submitInquiryForm(
         ok?: boolean;
         emailDelivered?: boolean;
         inquiryId?: string;
-        accessToken?: string;
         code?: string;
         error?: string;
       }
@@ -93,8 +91,7 @@ export async function submitInquiryForm(
     !body ||
     body.ok !== true ||
     body.emailDelivered !== true ||
-    typeof body.inquiryId !== 'string' ||
-    typeof body.accessToken !== 'string'
+    typeof body.inquiryId !== 'string'
   ) {
     if (res.status === 429) {
       throw new InquirySubmitError(
@@ -116,7 +113,6 @@ export async function submitInquiryForm(
 
   return {
     inquiryId: body.inquiryId,
-    accessToken: body.accessToken,
     serviceName: input.serviceName,
   };
 }

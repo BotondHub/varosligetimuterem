@@ -48,23 +48,6 @@ export interface MailTransportConfig {
   };
 }
 
-export interface MailSendSuccess {
-  ok: true;
-  provider: 'smtp';
-  messageId: string;
-  recipient: string;
-}
-
-export interface MailSendFailure {
-  ok: false;
-  provider: 'smtp' | 'none';
-  code: 'MAIL_NOT_CONFIGURED' | 'MAIL_DELIVERY_FAILED';
-  diagnostic: string;
-  missingFields?: string[];
-}
-
-export type MailSendResult = MailSendSuccess | MailSendFailure;
-
 const EMAIL_RE = /^[^\s@<>()[\]\\,;:\s@"]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
 export function sanitizeSingleLine(value: unknown, maxLen: number): string {
@@ -395,13 +378,126 @@ export function buildInquiryEmailContent(
   };
 }
 
+export interface MailSendSuccess {
+  ok: true;
+  provider: 'smtp';
+  messageId: string;
+  recipient: string;
+}
+
+export interface MailSendFailure {
+  ok: false;
+  provider: 'smtp' | 'none';
+  code: 'MAIL_NOT_CONFIGURED' | 'MAIL_DELIVERY_FAILED';
+  diagnostic: string;
+  smtpCode?: string;
+  smtpResponseCode?: number;
+  smtpCommand?: string;
+  missingFields?: string[];
+}
+
+export type MailSendResult = MailSendSuccess | MailSendFailure;
+
+export interface SmtpVerifyResult {
+  ok: boolean;
+  configured: boolean;
+  host?: string;
+  port?: number;
+  secure?: boolean;
+  recipient: string;
+  code?: string;
+  responseCode?: number;
+  command?: string;
+  diagnostic: string;
+  missingFields: string[];
+  checkedAt: string;
+}
+
 function readCleanEnv(env: NodeJS.ProcessEnv, key: string): string {
   const val = env[key];
   if (!val || typeof val !== 'string') return '';
-  const trimmed = val.trim();
+  let trimmed = val.trim();
+  // Strip accidental matching outer quotes from Secrets UI or .env copy-paste
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'") && trimmed.length >= 2)
+  ) {
+    trimmed = trimmed.slice(1, -1).trim();
+  }
   // Guard against placeholder values copied verbatim from .env.example
   if (/^MY_[A-Z0-9_]+$/.test(trimmed)) return '';
   return trimmed;
+}
+
+function normalizeSmtpPassword(rawPass: string, smtpHost: string): string {
+  // Google displays 16-character Gmail App Passwords in 4 groups of 4 separated by spaces.
+  // Normalize whitespace (including NBSP) for Gmail hosts so authentication never fails on spaces.
+  if (smtpHost.toLowerCase().includes('gmail.com')) {
+    const compact = rawPass.replace(/\s+/g, '');
+    if (/^[a-zA-Z0-9]{16}$/.test(compact)) {
+      return compact;
+    }
+  }
+  return rawPass;
+}
+
+function formatNodemailerFrom(from: string, fallbackAddress: string): string | { name: string; address: string } {
+  const trimmed = from.trim();
+  const angleMatch = /^(.*?)<([^<>\s]+@[^<>\s]+)>$/.exec(trimmed);
+  if (angleMatch) {
+    const rawName = angleMatch[1].trim().replace(/^["']|["']$/g, '').trim();
+    const address = angleMatch[2].trim();
+    if (EMAIL_RE.test(address)) {
+      return rawName ? { name: rawName, address } : address;
+    }
+  }
+  if (EMAIL_RE.test(trimmed)) {
+    return trimmed;
+  }
+  const cleanName = trimmed.replace(/[\r\n<>]/g, '').trim();
+  return { name: cleanName || 'Városligeti Nyitott Műterem', address: fallbackAddress };
+}
+
+function scrubSecretFromDiagnostic(text: string, secret?: string): string {
+  let out = text.replace(/[\r\n]+/g, ' ').trim();
+  if (secret && secret.length >= 4) {
+    out = out.split(secret).join('[REDACTED]');
+    const compact = secret.replace(/\s+/g, '');
+    if (compact.length >= 4 && compact !== secret) {
+      out = out.split(compact).join('[REDACTED]');
+    }
+  }
+  return out.slice(0, 240);
+}
+
+function extractSmtpErrorDetails(err: unknown, secret?: string): {
+  smtpCode: string;
+  smtpResponseCode?: number;
+  smtpCommand?: string;
+  diagnostic: string;
+} {
+  const errObj = (err && typeof err === 'object' ? err : {}) as {
+    code?: string;
+    responseCode?: number;
+    command?: string;
+    response?: string;
+    message?: string;
+  };
+  const smtpCode =
+    errObj.code ||
+    (typeof errObj.responseCode === 'number' ? `SMTP_${errObj.responseCode}` : 'SMTP_ERROR');
+  const smtpResponseCode =
+    typeof errObj.responseCode === 'number' ? errObj.responseCode : undefined;
+  const smtpCommand =
+    typeof errObj.command === 'string' && errObj.command.trim()
+      ? errObj.command.trim().slice(0, 40)
+      : undefined;
+  const rawDetail = errObj.response || errObj.message || '';
+  const safeDetail = rawDetail ? scrubSecretFromDiagnostic(rawDetail, secret) : '';
+  const diagnostic = safeDetail
+    ? `SMTP transport failure (${smtpCode}${smtpCommand ? ` @ ${smtpCommand}` : ''}): ${safeDetail}`
+    : `SMTP transport failure (${smtpCode}${smtpCommand ? ` @ ${smtpCommand}` : ''})`;
+  return { smtpCode, smtpResponseCode, smtpCommand, diagnostic };
 }
 
 export function resolveMailTransportConfig(env: NodeJS.ProcessEnv = process.env): MailTransportConfig {
@@ -413,12 +509,12 @@ export function resolveMailTransportConfig(env: NodeJS.ProcessEnv = process.env)
 
   const smtpHost = readCleanEnv(env, 'SMTP_HOST');
   const smtpUser = readCleanEnv(env, 'SMTP_USER');
-  const smtpPass = readCleanEnv(env, 'SMTP_PASS');
+  const rawSmtpPass = readCleanEnv(env, 'SMTP_PASS');
 
   const missingFields: string[] = [];
   if (!smtpHost) missingFields.push('SMTP_HOST');
   if (!smtpUser) missingFields.push('SMTP_USER');
-  if (!smtpPass) missingFields.push('SMTP_PASS');
+  if (!rawSmtpPass) missingFields.push('SMTP_PASS');
 
   if (missingFields.length > 0) {
     return {
@@ -430,6 +526,7 @@ export function resolveMailTransportConfig(env: NodeJS.ProcessEnv = process.env)
     };
   }
 
+  const smtpPass = normalizeSmtpPassword(rawSmtpPass, smtpHost);
   const rawPort = Number(readCleanEnv(env, 'SMTP_PORT') || '465');
   const port = Number.isFinite(rawPort) && rawPort > 0 && rawPort <= 65535 ? rawPort : 465;
   const rawSecure = readCleanEnv(env, 'SMTP_SECURE').toLowerCase();
@@ -460,6 +557,75 @@ export interface MailSenderDependencies {
   createSmtpTransport?: typeof nodemailer.createTransport;
 }
 
+function createSmtpTransporter(
+  smtp: NonNullable<MailTransportConfig['smtp']>,
+  createSmtpTransport?: typeof nodemailer.createTransport
+) {
+  const createTransport = createSmtpTransport ?? nodemailer.createTransport;
+  return createTransport({
+    host: smtp.host,
+    port: smtp.port,
+    secure: smtp.secure,
+    auth: {
+      user: smtp.user,
+      pass: smtp.pass,
+    },
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 15_000,
+  });
+}
+
+export async function verifySmtpTransport(
+  deps: MailSenderDependencies = {}
+): Promise<SmtpVerifyResult> {
+  const checkedAt = new Date().toISOString();
+  const config = resolveMailTransportConfig(deps.env ?? process.env);
+  if (!config.configured || !config.smtp) {
+    return {
+      ok: false,
+      configured: false,
+      recipient: config.recipient,
+      code: 'MAIL_NOT_CONFIGURED',
+      diagnostic: `Missing required SMTP configuration: ${config.missingFields.join(', ')}`,
+      missingFields: config.missingFields,
+      checkedAt,
+    };
+  }
+
+  try {
+    const transporter = createSmtpTransporter(config.smtp, deps.createSmtpTransport);
+    await transporter.verify();
+    return {
+      ok: true,
+      configured: true,
+      host: config.smtp.host,
+      port: config.smtp.port,
+      secure: config.smtp.secure,
+      recipient: config.recipient,
+      diagnostic: `SMTP connection and authentication verified (${config.smtp.host}:${config.smtp.port}, secure=${config.smtp.secure})`,
+      missingFields: [],
+      checkedAt,
+    };
+  } catch (err) {
+    const details = extractSmtpErrorDetails(err, config.smtp.pass);
+    return {
+      ok: false,
+      configured: true,
+      host: config.smtp.host,
+      port: config.smtp.port,
+      secure: config.smtp.secure,
+      recipient: config.recipient,
+      code: details.smtpCode,
+      responseCode: details.smtpResponseCode,
+      command: details.smtpCommand,
+      diagnostic: details.diagnostic,
+      missingFields: [],
+      checkedAt,
+    };
+  }
+}
+
 export async function sendInquiryEmail(
   inquiry: NormalizedInquiry,
   deps: MailSenderDependencies = {}
@@ -478,22 +644,10 @@ export async function sendInquiryEmail(
   const emailContent = buildInquiryEmailContent(inquiry, config.recipient);
 
   try {
-    const createTransport = deps.createSmtpTransport ?? nodemailer.createTransport;
-    const transporter = createTransport({
-      host: config.smtp.host,
-      port: config.smtp.port,
-      secure: config.smtp.secure,
-      auth: {
-        user: config.smtp.user,
-        pass: config.smtp.pass,
-      },
-      connectionTimeout: 10_000,
-      greetingTimeout: 10_000,
-      socketTimeout: 15_000,
-    });
+    const transporter = createSmtpTransporter(config.smtp, deps.createSmtpTransport);
 
     const info = await transporter.sendMail({
-      from: config.from,
+      from: formatNodemailerFrom(config.from, config.smtp.user),
       to: emailContent.to,
       replyTo: emailContent.replyTo,
       subject: emailContent.subject,
@@ -524,14 +678,15 @@ export async function sendInquiryEmail(
       recipient: emailContent.to,
     };
   } catch (err) {
-    const errObj = err as { code?: string; responseCode?: number };
-    const diagCode =
-      errObj?.code || (errObj?.responseCode ? `SMTP_${errObj.responseCode}` : 'SMTP_ERROR');
+    const details = extractSmtpErrorDetails(err, config.smtp.pass);
     return {
       ok: false,
       provider: 'smtp',
       code: 'MAIL_DELIVERY_FAILED',
-      diagnostic: `SMTP transport failure (${diagCode})`,
+      smtpCode: details.smtpCode,
+      smtpResponseCode: details.smtpResponseCode,
+      smtpCommand: details.smtpCommand,
+      diagnostic: details.diagnostic,
     };
   }
 }

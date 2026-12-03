@@ -5,17 +5,14 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import crypto from 'node:crypto';
 import {
-  ThankYouSessionStore,
-  extractThankYouTokenFromRequest,
-  formatThankYouSetCookie,
-} from './src/utils/thankYouSession';
-import {
   SlidingWindowRateLimiter,
   resolveMailTransportConfig,
   sendInquiryEmail,
   validateAndNormalizeInquiryPayload,
+  verifySmtpTransport,
   type NormalizedInquiry,
-} from './src/server/inquiryMailer';
+  type SmtpVerifyResult,
+} from './src/server/inquiryMailer.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -29,7 +26,6 @@ const MIME_TYPES: Record<string, string> = {
   '.svg': 'image/svg+xml',
 };
 
-const thankYouSessions = new ThankYouSessionStore();
 const inquiryRateLimiter = new SlidingWindowRateLimiter(5, 15 * 60 * 1000);
 
 function getClientIp(req: express.Request): string {
@@ -57,7 +53,16 @@ function isAllowedSameOriginPost(req: express.Request): boolean {
   return !origin;
 }
 
-function resolvePort(): number {
+function isProductionRuntime(): boolean {
+  if (process.env.NODE_ENV === 'development' || process.env.DISABLE_HMR === 'true') {
+    return false;
+  }
+  if (process.env.NODE_ENV === 'production') return true;
+  if (process.env.K_SERVICE) return true;
+  return fs.existsSync(path.resolve(__dirname, 'dist', 'index.html'));
+}
+
+function resolvePort(isProd: boolean): number {
   const portEqArg = process.argv.find((arg) => arg.startsWith('--port='));
   if (portEqArg) {
     const parsed = Number(portEqArg.slice('--port='.length));
@@ -68,7 +73,7 @@ function resolvePort(): number {
     const parsed = Number(process.argv[portFlagIdx + 1]);
     if (Number.isFinite(parsed) && parsed > 0) return parsed;
   }
-  if (process.env.NODE_ENV === 'production') {
+  if (isProd) {
     const envPort = Number(process.env.PORT || 3000);
     return Number.isFinite(envPort) && envPort > 0 ? envPort : 3000;
   }
@@ -77,8 +82,11 @@ function resolvePort(): number {
 
 async function startServer() {
   const app = express();
+  app.set('trust proxy', true);
   const httpServer = http.createServer(app);
-  const port = resolvePort();
+  const isProd = isProductionRuntime();
+  const port = resolvePort(isProd);
+  let lastSmtpVerify: SmtpVerifyResult | null = null;
 
   app.use(express.json({ limit: '16kb' }));
 
@@ -127,12 +135,17 @@ async function startServer() {
 
     const mailResult = await sendInquiryEmail(record);
     if (!mailResult.ok) {
-      // Log strictly non-PII technical diagnostics for server operators
+      // Log strictly non-PII, non-secret technical diagnostics for server operators
       console.error('[inquiry-mail-error]', {
         inquiryId: record.id,
         source: record.source,
         provider: mailResult.provider,
         code: mailResult.code,
+        ...(mailResult.smtpCode ? { smtpCode: mailResult.smtpCode } : {}),
+        ...(mailResult.smtpResponseCode
+          ? { smtpResponseCode: mailResult.smtpResponseCode }
+          : {}),
+        ...(mailResult.smtpCommand ? { smtpCommand: mailResult.smtpCommand } : {}),
         diagnostic: mailResult.diagnostic,
         ...(mailResult.missingFields?.length
           ? { missingFields: mailResult.missingFields }
@@ -154,44 +167,37 @@ async function startServer() {
       return;
     }
 
-    const session = thankYouSessions.createSession({
-      inquiryId: record.id,
-      serviceName: record.serviceName,
-      lang: record.lang,
-    });
-
-    res.setHeader('Set-Cookie', formatThankYouSetCookie(session.token));
     res.status(200).json({
       ok: true,
       emailDelivered: true,
       inquiryId: record.id,
-      accessToken: session.token,
-    });
-  });
-
-  app.get('/api/thank-you-access', (req, res) => {
-    res.setHeader('Cache-Control', 'no-store');
-    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-    const token = extractThankYouTokenFromRequest({
-      authorization: typeof req.headers.authorization === 'string' ? req.headers.authorization : undefined,
-      cookie: typeof req.headers.cookie === 'string' ? req.headers.cookie : undefined,
-    });
-    const session = thankYouSessions.verifyToken(token);
-    if (!session) {
-      res.status(403).json({ authorized: false });
-      return;
-    }
-    res.status(200).json({
-      authorized: true,
-      inquiryId: session.inquiryId,
-      serviceName: session.serviceName ?? null,
-      lang: session.lang,
     });
   });
 
   app.get('/api/health', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
     const mailConfig = resolveMailTransportConfig();
-    res.json({ ok: true, mailConfigured: mailConfig.configured });
+    res.json({
+      ok: true,
+      mode: isProd ? 'production' : 'development',
+      mailConfigured: mailConfig.configured,
+      smtpVerified: lastSmtpVerify ? lastSmtpVerify.ok : null,
+      smtpHost: mailConfig.smtp?.host ?? null,
+      smtpPort: mailConfig.smtp?.port ?? null,
+      smtpSecure: mailConfig.smtp?.secure ?? null,
+      ...(mailConfig.missingFields.length > 0
+        ? { missingFields: mailConfig.missingFields }
+        : {}),
+      ...(lastSmtpVerify && !lastSmtpVerify.ok && lastSmtpVerify.code
+        ? {
+            smtpErrorCode: lastSmtpVerify.code,
+            ...(lastSmtpVerify.responseCode
+              ? { smtpResponseCode: lastSmtpVerify.responseCode }
+              : {}),
+            ...(lastSmtpVerify.command ? { smtpCommand: lastSmtpVerify.command } : {}),
+          }
+        : {}),
+    });
   });
 
   // Serve bundled media under /wp-content/uploads locally with image magic-byte validation
@@ -334,22 +340,10 @@ async function startServer() {
     }
   });
 
-  // Protect /koszonom against direct unauthenticated HTTP navigation and mark noindex
+  // Keep /koszonom normally accessible while marking it noindex
   app.use(['/koszonom', '/koszonom/'], (req, res, next) => {
-    if (req.method !== 'GET' && req.method !== 'HEAD') {
-      next();
-      return;
-    }
-    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-    res.setHeader('Cache-Control', 'no-store');
-    const token = extractThankYouTokenFromRequest({
-      authorization: typeof req.headers.authorization === 'string' ? req.headers.authorization : undefined,
-      cookie: typeof req.headers.cookie === 'string' ? req.headers.cookie : undefined,
-    });
-    const session = thankYouSessions.verifyToken(token);
-    if (!session) {
-      res.redirect(302, '/erdeklodes/');
-      return;
+    if (req.method === 'GET' || req.method === 'HEAD') {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     }
     next();
   });
@@ -357,7 +351,7 @@ async function startServer() {
   let viteMiddlewares: ((req: express.Request, res: express.Response, next: express.NextFunction) => void) | null = null;
   let viteInitPromise: Promise<void> | null = null;
 
-  if (process.env.NODE_ENV === 'production') {
+  if (isProd) {
     const distDir = path.resolve(__dirname, 'dist');
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
@@ -401,7 +395,40 @@ async function startServer() {
   });
 
   httpServer.listen(port, '0.0.0.0', () => {
-    console.log(`Server listening on http://localhost:${port}`);
+    console.log(`Server listening on http://localhost:${port} (${isProd ? 'production' : 'development'})`);
+    verifySmtpTransport()
+      .then((result) => {
+        lastSmtpVerify = result;
+        if (result.ok) {
+          console.log('[smtp-startup-verify]', {
+            ok: true,
+            host: result.host,
+            port: result.port,
+            secure: result.secure,
+            recipient: result.recipient,
+          });
+        } else {
+          console.error('[smtp-startup-verify]', {
+            ok: false,
+            configured: result.configured,
+            host: result.host,
+            port: result.port,
+            secure: result.secure,
+            code: result.code,
+            responseCode: result.responseCode,
+            command: result.command,
+            missingFields: result.missingFields,
+            diagnostic: result.diagnostic,
+          });
+        }
+      })
+      .catch((err) => {
+        console.error('[smtp-startup-verify]', {
+          ok: false,
+          code: 'VERIFY_UNEXPECTED_ERROR',
+          diagnostic: err instanceof Error ? err.message : 'Unexpected SMTP verify error',
+        });
+      });
   });
 
   if (viteInitPromise) {

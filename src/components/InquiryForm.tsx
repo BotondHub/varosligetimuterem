@@ -5,7 +5,6 @@ import { validateInquiryForm, type Lang } from '../utils/siteRouter';
 
 export interface InquirySuccessPayload {
   inquiryId: string;
-  accessToken: string;
   serviceName?: string;
 }
 
@@ -71,7 +70,6 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
       });
       onSuccess({
         inquiryId: submitted.inquiryId,
-        accessToken: submitted.accessToken,
         serviceName,
       });
     } catch (err) {
