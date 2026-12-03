@@ -6,6 +6,8 @@ interface PageHeroProps {
   heroBg: string;
   breadcrumbs: BreadcrumbItem[];
   onNavigate: (path: string) => void;
+  overlayClassName?: string;
+  bgPositionClassName?: string;
 }
 
 export const PageHero: React.FC<PageHeroProps> = ({
@@ -13,6 +15,8 @@ export const PageHero: React.FC<PageHeroProps> = ({
   heroBg,
   breadcrumbs,
   onNavigate,
+  overlayClassName,
+  bgPositionClassName,
 }) => {
   const scrollToMain = () => {
     const mainEl = document.getElementById('main');
@@ -25,11 +29,17 @@ export const PageHero: React.FC<PageHeroProps> = ({
     <>
       {/* Full-viewport Hero Banner */}
       <section
-        className="relative w-full min-h-screen flex items-center justify-center bg-cover bg-center bg-no-repeat"
+        className={`relative w-full min-h-screen flex items-center justify-center bg-cover ${bgPositionClassName || 'bg-center'} bg-no-repeat`}
         style={{
           backgroundImage: `url("${heroBg || '/wp-content/uploads/2024/01/1920w_1080h_7-1.jpg'}")`,
         }}
       >
+        {overlayClassName && (
+          <div
+            className={`absolute inset-0 pointer-events-none ${overlayClassName}`}
+            aria-hidden="true"
+          />
+        )}
         <div className="relative z-10 w-full max-w-[1290px] mx-auto px-6 pt-24 pb-16 text-center">
           <h1 className="font-heading font-bold text-[36px] md:text-[50px] lg:text-[75px] leading-[1.15] uppercase text-white hero-text-shadow m-0">
             {title}

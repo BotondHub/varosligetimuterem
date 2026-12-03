@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { HEADER_CONFIG } from '../data/siteNavigation';
 import {
   normalizePath,
   detectLanguage,
@@ -59,4 +60,30 @@ test('validateInquiryForm catches missing required fields and accepts valid inpu
   );
   assert.equal(good.valid, true);
   assert.deepEqual(good.errors, {});
+});
+
+test('Hungarian primary navigation places Szolgáltatások between Bemutatkozás and Rajziskola képekben', () => {
+  const primary = HEADER_CONFIG.hu.primary;
+  assert.deepEqual(
+    primary.map((item) => item.label),
+    [
+      'Bemutatkozás',
+      'Szolgáltatások',
+      'Rajziskola képekben',
+      'Covid képekben',
+      'Alkotások',
+      'Árak / elérhetőségek',
+    ]
+  );
+
+  const szolgItem = primary[1];
+  assert.equal(szolgItem.path, '/bemutatkozas/szolgaltatasok/');
+  assert.equal(szolgItem.children, undefined);
+
+  const introChildren = primary[0].children ?? [];
+  assert.equal(
+    introChildren.some((c) => c.path === '/bemutatkozas/szolgaltatasok/' || c.label.toLowerCase().includes('szolgáltatások')),
+    false
+  );
+  assert.equal(introChildren.length, 6);
 });

@@ -122,10 +122,12 @@ export default function App() {
     }
   }, [lang, pageTitle, siteBrand, matchedLanding, isThankYou]);
 
-  // Home carousel posts: HU shows 6 Bemutatkozás posts; EN shows first 6 Arts posts
+  // Home carousel posts: HU shows 6 Bemutatkozás posts; EN shows first 6 Arts posts with verified images
   const homeCarouselPosts =
     lang === 'en'
-      ? siteData.posts.filter((p) => p.category === 'arts').slice(0, 6)
+      ? siteData.posts
+          .filter((p) => p.category === 'arts' && Boolean(p.featuredImage))
+          .slice(0, 6)
       : siteData.posts.filter((p) => p.category === 'bemutatkozas');
 
   // Render content view
@@ -166,7 +168,7 @@ export default function App() {
       currentPath === '/en/prices-contact/'
     ) {
       const heroBg =
-        matchedPage?.heroBg || '/wp-content/uploads/2024/01/1920w_1080h_10-1.jpg';
+        matchedPage?.heroBg || '/wp-content/uploads/2024/01/1920w_1080h_10.jpg';
       return (
         <>
           <PageHero
@@ -206,7 +208,9 @@ export default function App() {
         <>
           <PageHero
             title="Szolgáltatások"
-            heroBg="/wp-content/uploads/2024/01/1920w_1080h_7-1.jpg"
+            heroBg="/wp-content/uploads/2024/01/main-bgr-1.jpg"
+            overlayClassName="bg-gradient-to-b from-[#082d44]/40 via-[#0a3652]/35 to-[#082d44]/50"
+            bgPositionClassName="bg-[position:58%_50%] md:bg-center"
             breadcrumbs={getBreadcrumbs(currentPath, 'Szolgáltatások', lang)}
             onNavigate={navigate}
           />
@@ -227,7 +231,7 @@ export default function App() {
         (p) => p.category === (isEnArts ? 'arts' : 'alkotasok')
       );
       const heroBg =
-        matchedPage?.heroBg || '/wp-content/uploads/2024/01/1920w_1080h_3.jpg';
+        matchedPage?.heroBg || '/wp-content/uploads/2024/01/1920w_1080h_8.jpg';
       return (
         <>
           <PageHero
@@ -281,6 +285,9 @@ export default function App() {
                 ? 'grid5'
                 : 'masonry'
             }
+            featuredImage={matchedPost.featuredImage}
+            title={matchedPost.title}
+            lang={lang}
             onNavigate={navigate}
           />
         </>

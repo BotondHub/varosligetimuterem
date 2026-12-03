@@ -66,12 +66,9 @@ export const HEADER_CONFIG: Record<
             label: 'Rajzfelvételi előkészítés',
             path: '/bemutatkozas/rajzfelveteli-elokeszites/',
           },
-          {
-            label: 'Szolgáltatások',
-            path: '/bemutatkozas/szolgaltatasok/',
-          },
         ],
       },
+      { label: 'Szolgáltatások', path: '/bemutatkozas/szolgaltatasok/' },
       { label: 'Rajziskola képekben', path: '/rajziskola-kepekben/' },
       { label: 'Covid képekben', path: '/covid/' },
       { label: 'Alkotások', path: '/alkotasok/' },

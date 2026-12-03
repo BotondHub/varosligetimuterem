@@ -201,13 +201,52 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
                 {page.badgeText}
               </p>
 
-              <h1 className="font-heading font-bold text-[34px] sm:text-[44px] lg:text-[54px] leading-[1.15] text-white hero-text-shadow m-0">
-                {resolved.headline}
-              </h1>
+              {(() => {
+                const isJobbAgyfeltekesSplitHero =
+                  page.path === '/jobb-agyfeltekes-rajztanfolyam-felnotteknek/' ||
+                  page.path === '/jobb-agyfeltekes-rajztanfolyam/';
+                const colonIdx = isJobbAgyfeltekesSplitHero
+                  ? resolved.headline.indexOf(':')
+                  : -1;
 
-              <p className="font-serif-body text-[20px] md:text-[23px] leading-[1.45] text-white/95 max-w-[780px] hero-text-shadow">
-                {page.heroSubtitle}
-              </p>
+                if (colonIdx !== -1) {
+                  const servicePart = resolved.headline.slice(0, colonIdx + 1);
+                  const taglinePart = resolved.headline.slice(colonIdx + 1).trim();
+
+                  return (
+                    <>
+                      <h1 className="font-heading font-bold text-[26px] sm:text-[34px] lg:text-[40px] leading-[1.18] tracking-[-0.01em] text-white hero-text-shadow text-balance m-0">
+                        <span>{servicePart}</span>{' '}
+                        <span className="block mt-2 font-semibold text-[21px] sm:text-[26px] lg:text-[31px] leading-[1.25] text-white/95">
+                          {taglinePart}
+                        </span>
+                      </h1>
+
+                      <p className="font-serif-body text-[18px] sm:text-[20px] md:text-[21px] leading-[1.45] text-white/90 max-w-[780px] hero-text-shadow m-0">
+                        {page.heroSubtitle}
+                      </p>
+                    </>
+                  );
+                }
+
+                return (
+                  <>
+                    <h1
+                      className={`font-heading font-bold ${
+                        page.unifiedContent
+                          ? 'text-[28px] sm:text-[36px] lg:text-[42px]'
+                          : 'text-[34px] sm:text-[44px] lg:text-[54px]'
+                      } leading-[1.15] text-white hero-text-shadow m-0`}
+                    >
+                      {resolved.headline}
+                    </h1>
+
+                    <p className="font-serif-body text-[20px] md:text-[23px] leading-[1.45] text-white/95 max-w-[780px] hero-text-shadow">
+                      {page.heroSubtitle}
+                    </p>
+                  </>
+                );
+              })()}
 
               {/* Verifiable Quick Trust Highlights */}
               <div className="flex flex-wrap gap-x-6 gap-y-2 pt-1 font-heading text-[15px] text-white/95">
@@ -257,9 +296,16 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
                 <h2 className="font-heading font-bold text-[28px] md:text-[36px] leading-[1.2] text-[#1283c0] m-0">
                   {page.introHeading}
                 </h2>
-                <p className="font-serif-body text-[21px] leading-[1.5] text-[#3e3e3e]">
-                  {page.introLead}
-                </p>
+                <div className="space-y-3">
+                  {page.introLead.split('\n\n').map((paragraph, idx) => (
+                    <p
+                      key={idx}
+                      className="font-serif-body text-[21px] leading-[1.5] text-[#3e3e3e] m-0"
+                    >
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
               </div>
               <div className="lg:col-span-5">
                 <img
@@ -270,51 +316,111 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
               </div>
             </div>
 
-            {/* 5 Structured Questions Grid */}
+            {/* Structured Questions Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-[#f7fafc] border border-[#1283c0]/20 border-t-4 border-t-[#1283c0] p-6 space-y-2">
+              <div className="bg-[#f7fafc] border border-[#1283c0]/20 border-t-4 border-t-[#1283c0] p-6 space-y-3">
                 <h3 className="font-heading font-bold text-[19px] uppercase text-[#1283c0] m-0">
                   Mit kínálunk?
                 </h3>
-                <p className="font-serif-body text-[19px] leading-[1.5] text-[#3e3e3e] m-0">
-                  {page.details.whatWeOffer}
-                </p>
+                {page.details.whatWeOffer.split('\n\n').map((paragraph, idx) => (
+                  <p
+                    key={idx}
+                    className="font-serif-body text-[19px] leading-[1.5] text-[#3e3e3e] m-0"
+                  >
+                    {paragraph}
+                  </p>
+                ))}
               </div>
 
-              <div className="bg-[#f7fafc] border border-[#1283c0]/20 border-t-4 border-t-[#0ea5b8] p-6 space-y-2">
+              {page.details.whoIsItFor && (
+                <div className="bg-[#f7fafc] border border-[#1283c0]/20 border-t-4 border-t-[#0ea5b8] p-6 space-y-2">
+                  <h3 className="font-heading font-bold text-[19px] uppercase text-[#1283c0] m-0">
+                    Kinek szól?
+                  </h3>
+                  <p className="font-serif-body text-[19px] leading-[1.5] text-[#3e3e3e] m-0">
+                    {page.details.whoIsItFor}
+                  </p>
+                </div>
+              )}
+
+              <div className="bg-[#f7fafc] border border-[#1283c0]/20 border-t-4 border-t-[#0ea5b8] p-6 space-y-3">
                 <h3 className="font-heading font-bold text-[19px] uppercase text-[#1283c0] m-0">
-                  Kinek szól?
+                  {page.unifiedContent
+                    ? 'Mit kapsz?'
+                    : 'Mit kapsz a foglalkozások során?'}
                 </h3>
-                <p className="font-serif-body text-[19px] leading-[1.5] text-[#3e3e3e] m-0">
-                  {page.details.whoIsItFor}
-                </p>
+                {page.details.whatYouGet.split('\n').every((line) => line.startsWith('- ')) ? (
+                  <ul className="space-y-2.5 list-disc pl-5 m-0 font-serif-body text-[19px] leading-[1.5] text-[#3e3e3e]">
+                    {page.details.whatYouGet.split('\n').map((line, idx) => (
+                      <li key={idx} className="m-0">
+                        {line.slice(2)}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  page.details.whatYouGet.split('\n\n').map((paragraph, idx) => (
+                    <p
+                      key={idx}
+                      className="font-serif-body text-[19px] leading-[1.5] text-[#3e3e3e] m-0"
+                    >
+                      {paragraph}
+                    </p>
+                  ))
+                )}
               </div>
 
-              <div className="bg-[#f7fafc] border border-[#1283c0]/20 border-t-4 border-t-[#0ea5b8] p-6 space-y-2">
-                <h3 className="font-heading font-bold text-[19px] uppercase text-[#1283c0] m-0">
-                  Mit kapsz a foglalkozások során?
-                </h3>
-                <p className="font-serif-body text-[19px] leading-[1.5] text-[#3e3e3e] m-0">
-                  {page.details.whatYouGet}
-                </p>
-              </div>
-
-              <div className="bg-[#f7fafc] border border-[#1283c0]/20 border-t-4 border-t-[#1283c0] p-6 space-y-2">
+              <div
+                className={`bg-[#f7fafc] border border-[#1283c0]/20 border-t-4 border-t-[#1283c0] p-6 space-y-3 ${
+                  page.details.whoIsItFor ? '' : 'md:col-span-2'
+                }`}
+              >
                 <h3 className="font-heading font-bold text-[19px] uppercase text-[#1283c0] m-0">
                   Miért érdemes ezt választanod?
                 </h3>
-                <p className="font-serif-body text-[19px] leading-[1.5] text-[#3e3e3e] m-0">
-                  {page.details.whyChooseThis}
-                </p>
+                {page.details.whyChooseThis.split('\n\n').map((paragraph, idx) => (
+                  <p
+                    key={idx}
+                    className="font-serif-body text-[19px] leading-[1.5] text-[#3e3e3e] m-0"
+                  >
+                    {paragraph}
+                  </p>
+                ))}
               </div>
             </div>
+
+            {page.teacherApproach && (
+              <div className="bg-[#f7fafc] border border-[#1283c0]/20 border-l-4 border-l-[#0ea5b8] p-6 md:p-7 space-y-3">
+                <h3 className="font-heading font-bold text-[19px] uppercase text-[#1283c0] m-0">
+                  A tanár szemlélete
+                </h3>
+                {page.teacherApproach.split('\n\n').map((paragraph, idx) => (
+                  <p
+                    key={idx}
+                    className="font-serif-body text-[19px] leading-[1.5] text-[#3e3e3e] m-0"
+                  >
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+            )}
 
             {/* Benefits list */}
             <div className="bg-[#edf2f7]/80 border border-[#1283c0]/20 p-6 md:p-8 space-y-4">
               <h3 className="font-heading font-bold text-[20px] uppercase text-[#2d3748] m-0">
                 Milyen előnyökkel jár a részvétel?
               </h3>
-              <ul className="grid grid-cols-1 md:grid-cols-3 gap-4 list-none m-0 p-0">
+              {page.details.benefitsLead && (
+                <p className="font-serif-body text-[19px] leading-[1.5] text-[#3e3e3e] m-0">
+                  {page.details.benefitsLead}
+                </p>
+              )}
+              <ul
+                className={`grid grid-cols-1 ${
+                  page.details.benefits.length === 2
+                    ? 'md:grid-cols-2'
+                    : 'md:grid-cols-3'
+                } gap-4 list-none m-0 p-0`}
+              >
                 {page.details.benefits.map((benefit, idx) => (
                   <li
                     key={idx}

@@ -21,14 +21,24 @@ export const ArtsDirectoryPage: React.FC<ArtsDirectoryPageProps> = ({
                 e.preventDefault();
                 onNavigate(post.path);
               }}
-              className="block w-full aspect-[2/3] overflow-hidden bg-[#EDF2F7]"
+              className="block w-full aspect-[2/3] overflow-hidden bg-[#f6f5f0]"
             >
-              <img
-                src={post.featuredImage}
-                alt={post.title}
-                loading="lazy"
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-              />
+              {post.featuredImage ? (
+                <img
+                  src={post.featuredImage}
+                  alt={post.title}
+                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                />
+              ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center border border-[#e2e8f0] bg-gradient-to-b from-[#f6f5f0] to-[#edf2f7]">
+                  <span className="font-heading text-[32px] text-[#1283c0]/70 uppercase tracking-wider mb-2">
+                    {post.title.slice(0, 1)}
+                  </span>
+                  <span className="font-serif-body italic text-[17px] text-[#4a5568]">
+                    {post.title}
+                  </span>
+                </div>
+              )}
             </a>
             <h2 className="mt-3 font-heading font-normal text-[21px] text-[#3e3e3e] m-0">
               <a

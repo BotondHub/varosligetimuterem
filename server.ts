@@ -135,10 +135,82 @@ async function startServer() {
     res.json({ ok: true });
   });
 
-  // Serve bundled media under /wp-content/uploads locally and auto-heal
-  // if a workspace snapshot ever drops files beyond its file-count cap.
+  // Serve bundled media under /wp-content/uploads locally with image magic-byte validation
+  // and stem fallback (.jpg / .webp / -scaled / -WxH).
   const publicUploadsRoot = path.resolve(__dirname, 'public', 'wp-content', 'uploads');
   const distUploadsRoot = path.resolve(__dirname, 'dist', 'wp-content', 'uploads');
+
+  function isValidImageBuffer(buf: Buffer, ext: string): boolean {
+    if (!buf || buf.length < 32) return false;
+    const head = buf.slice(0, 64).toString('utf8').trim().toLowerCase();
+    if (head.startsWith('<!doctype') || head.startsWith('<html') || head.startsWith('{')) {
+      return false;
+    }
+    if (ext === '.svg') {
+      return head.includes('<svg') || head.includes('<?xml');
+    }
+    // JPEG / PNG / GIF / WEBP magic bytes
+    if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return true;
+    if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) return true;
+    if (buf.slice(0, 3).toString('ascii') === 'GIF') return true;
+    if (buf.slice(0, 4).toString('ascii') === 'RIFF' && buf.slice(8, 12).toString('ascii') === 'WEBP') return true;
+    return false;
+  }
+
+  function sendValidatedImageFile(res: express.Response, filePath: string): boolean {
+    try {
+      if (!fs.existsSync(filePath)) return false;
+      const stat = fs.statSync(filePath);
+      if (!stat.isFile()) return false;
+      const ext = path.extname(filePath).toLowerCase();
+      const mime = MIME_TYPES[ext];
+      if (!mime) return false;
+      const buf = fs.readFileSync(filePath);
+      if (!isValidImageBuffer(buf, ext)) return false;
+      res.setHeader('Content-Type', mime);
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      res.send(buf);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function findStemMatchInDir(dir: string, stem: string): string | null {
+    try {
+      if (!fs.existsSync(dir)) return null;
+      const candidates = [
+        `${stem}.jpg`,
+        `${stem}.jpeg`,
+        `${stem}.webp`,
+        `${stem}.png`,
+        `${stem}-scaled.jpg`,
+        `${stem}-scaled.webp`,
+      ];
+      for (const name of candidates) {
+        const full = path.join(dir, name);
+        if (fs.existsSync(full) && fs.statSync(full).isFile()) {
+          return full;
+        }
+      }
+      const entries = fs.readdirSync(dir);
+      const prefix = `${stem}-`;
+      for (const entry of entries) {
+        const lower = entry.toLowerCase();
+        const entryExt = path.extname(lower);
+        if (!MIME_TYPES[entryExt]) continue;
+        const entryStem = path.basename(lower, entryExt).replace(/-scaled$/, '').replace(/-\d+x\d+$/, '');
+        if (entryStem === stem || lower.startsWith(prefix)) {
+          if (entryStem === stem) {
+            return path.join(dir, entry);
+          }
+        }
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
 
   app.use('/wp-content/uploads', async (req, res, next) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -164,35 +236,42 @@ async function startServer() {
       return;
     }
 
-    if (fs.existsSync(publicTarget)) {
-      res.setHeader('Cache-Control', 'public, max-age=86400');
-      res.sendFile(publicTarget);
-      return;
-    }
-    if (
-      distTarget.startsWith(distUploadsRoot + path.sep) &&
-      fs.existsSync(distTarget)
-    ) {
-      res.setHeader('Cache-Control', 'public, max-age=86400');
-      res.sendFile(distTarget);
-      return;
+    if (sendValidatedImageFile(res, publicTarget)) return;
+    if (distTarget.startsWith(distUploadsRoot + path.sep) && sendValidatedImageFile(res, distTarget)) return;
+
+    // Fallback by canonical filename stem across .jpg/.webp/-scaled/-WxH
+    const stem = path.basename(cleanRel, ext).toLowerCase().replace(/-scaled$/, '').replace(/-\d+x\d+$/, '');
+    const stemDirs = [
+      path.dirname(publicTarget),
+      path.join(publicUploadsRoot, '2024', '01'),
+      path.dirname(distTarget),
+      path.join(distUploadsRoot, '2024', '01'),
+    ];
+    for (const dir of stemDirs) {
+      const match = findStemMatchInDir(dir, stem);
+      if (match && sendValidatedImageFile(res, match)) return;
     }
 
     try {
       const upstreamUrl = `https://varosligetimuterem.hu/wp-content/uploads/${cleanRel}`;
       const upstream = await fetch(upstreamUrl);
-      if (!upstream.ok) {
-        next();
+      const upstreamCt = (upstream.headers.get('content-type') || '').toLowerCase();
+      if (!upstream.ok || !upstreamCt.startsWith('image/')) {
+        res.status(404).end();
         return;
       }
       const buf = Buffer.from(await upstream.arrayBuffer());
+      if (!isValidImageBuffer(buf, ext)) {
+        res.status(404).end();
+        return;
+      }
       fs.mkdirSync(path.dirname(publicTarget), { recursive: true });
       fs.writeFileSync(publicTarget, buf);
       res.setHeader('Content-Type', mime);
       res.setHeader('Cache-Control', 'public, max-age=86400');
       res.send(buf);
     } catch {
-      next();
+      res.status(404).end();
     }
   });
 
