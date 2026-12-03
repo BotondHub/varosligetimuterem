@@ -231,7 +231,7 @@ export default function App() {
         (p) => p.category === (isEnArts ? 'arts' : 'alkotasok')
       );
       const heroBg =
-        matchedPage?.heroBg || '/wp-content/uploads/2024/01/1920w_1080h_8.jpg';
+        matchedPage?.heroBg || '/wp-content/uploads/2024/01/1920w_650h_9.jpg';
       return (
         <>
           <PageHero
@@ -240,7 +240,7 @@ export default function App() {
             breadcrumbs={getBreadcrumbs(currentPath, pageTitle, lang)}
             onNavigate={navigate}
           />
-          <ArtsDirectoryPage posts={list} onNavigate={navigate} />
+          <ArtsDirectoryPage posts={list} lang={lang} onNavigate={navigate} />
         </>
       );
     }
@@ -281,7 +281,8 @@ export default function App() {
             contentHtml={matchedPost.contentHtml}
             gallery={matchedPost.gallery}
             galleryVariant={
-              matchedPost.path === '/bemutatkozas/hogyan-kezdunk/'
+              matchedPost.path === '/bemutatkozas/hogyan-kezdunk/' ||
+              matchedPost.path === '/en/instruction/how-do-we-start/'
                 ? 'grid5'
                 : 'masonry'
             }

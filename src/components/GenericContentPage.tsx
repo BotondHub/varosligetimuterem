@@ -42,6 +42,18 @@ function stripWpBlockGalleries(html: string): string {
   return out;
 }
 
+const KB_GALLERY_REGEX = /<div class="kb-gallery-wrap-id-[\s\S]*?<\/ul><\/div>/i;
+const GALLERY_SLOT_MARKER = '<!--__MASONRY_GALLERY_SLOT__-->';
+
+function hasVisibleHtmlContent(html: string): boolean {
+  const textOnly = html
+    .replace(/<[^>]+>/g, '')
+    .replace(/\s+/g, '')
+    .trim();
+  const hasIframeOrImg = /<(iframe|img)/i.test(html);
+  return textOnly.length > 0 || hasIframeOrImg;
+}
+
 export const GenericContentPage: React.FC<GenericContentPageProps> = ({
   contentHtml,
   gallery,
@@ -51,23 +63,35 @@ export const GenericContentPage: React.FC<GenericContentPageProps> = ({
   lang = 'hu',
   onNavigate,
 }) => {
-  // Always strip legacy WordPress gallery HTML wrappers so empty shells never appear
-  // and active gallery images render through MasonryGallery + LightboxModal
-  const proseHtml = useMemo(() => {
+  // Strip legacy WordPress gallery HTML wrappers, preserving the exact inline
+  // gallery position (e.g. on Hogyan kezdünk? between the drapery intro and Sanyi's photos).
+  const { beforeHtml, afterHtml } = useMemo(() => {
     const eagerHtml = contentHtml.replace(/\s+loading="lazy"/gi, '');
-    return stripWpBlockGalleries(
-      eagerHtml.replace(/<div class="kb-gallery-wrap-id-[\s\S]*?<\/ul><\/div>/gi, '')
+    const withSlot = eagerHtml.replace(KB_GALLERY_REGEX, GALLERY_SLOT_MARKER);
+    const cleaned = stripWpBlockGalleries(
+      withSlot.replace(/<div class="kb-gallery-wrap-id-[\s\S]*?<\/ul><\/div>/gi, '')
     );
+    const slotIdx = cleaned.indexOf(GALLERY_SLOT_MARKER);
+    if (slotIdx === -1) {
+      return { beforeHtml: cleaned, afterHtml: '' };
+    }
+    // Also clean out any empty wrapping row around the slot marker so there are no extra vertical gaps
+    const rawBefore = cleaned.slice(0, slotIdx);
+    const rawAfter = cleaned.slice(slotIdx + GALLERY_SLOT_MARKER.length);
+    const before = rawBefore.replace(
+      /<div class="kb-row-layout-wrap[^>]*>\s*<div class="kt-row-column-wrap[^>]*>\s*<div class="wp-block-kadence-column[^>]*>\s*<div class="kt-inside-inner-col">\s*$/i,
+      ''
+    );
+    const after = rawAfter.replace(
+      /^\s*<\/div>\s*<\/div>\s*<\/div>\s*<\/div>/i,
+      ''
+    );
+    return { beforeHtml: before, afterHtml: after };
   }, [contentHtml]);
 
-  const hasVisibleProse = useMemo(() => {
-    const textOnly = proseHtml
-      .replace(/<[^>]+>/g, '')
-      .replace(/\s+/g, '')
-      .trim();
-    const hasIframeOrImg = /<(iframe|img)/i.test(proseHtml);
-    return textOnly.length > 0 || hasIframeOrImg;
-  }, [proseHtml]);
+  const hasBeforeProse = useMemo(() => hasVisibleHtmlContent(beforeHtml), [beforeHtml]);
+  const hasAfterProse = useMemo(() => hasVisibleHtmlContent(afterHtml), [afterHtml]);
+  const hasVisibleProse = hasBeforeProse || hasAfterProse;
 
   const handleContentClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const target = (e.target as HTMLElement).closest('a');
@@ -89,11 +113,11 @@ export const GenericContentPage: React.FC<GenericContentPageProps> = ({
   return (
     <main id="main" className="w-full max-w-[1290px] mx-auto px-6 py-10 md:py-14">
       <article className="bg-white p-6 md:p-10 shadow-[0_15px_15px_-10px_rgba(0,0,0,0.05)] space-y-8">
-        {hasVisibleProse && (
+        {hasBeforeProse && (
           <div
             className="wp-rendered-content"
             onClick={handleContentClick}
-            dangerouslySetInnerHTML={{ __html: proseHtml }}
+            dangerouslySetInnerHTML={{ __html: beforeHtml }}
           />
         )}
         {gallery.length > 0 ? (
@@ -113,6 +137,13 @@ export const GenericContentPage: React.FC<GenericContentPageProps> = ({
               : 'Az alkotó galériájának képei hamarosan frissülnek.'}
           </p>
         ) : null}
+        {hasAfterProse && (
+          <div
+            className="wp-rendered-content"
+            onClick={handleContentClick}
+            dangerouslySetInnerHTML={{ __html: afterHtml }}
+          />
+        )}
       </article>
     </main>
   );

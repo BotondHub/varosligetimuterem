@@ -62,7 +62,7 @@ test('validateInquiryForm catches missing required fields and accepts valid inpu
   assert.deepEqual(good.errors, {});
 });
 
-test('Hungarian primary navigation places Szolgáltatások between Bemutatkozás and Rajziskola képekben', () => {
+test('Hungarian primary navigation places Szolgáltatások between Bemutatkozás and Rajziskola képekben and excludes removed Covid page', () => {
   const primary = HEADER_CONFIG.hu.primary;
   assert.deepEqual(
     primary.map((item) => item.label),
@@ -70,11 +70,17 @@ test('Hungarian primary navigation places Szolgáltatások between Bemutatkozás
       'Bemutatkozás',
       'Szolgáltatások',
       'Rajziskola képekben',
-      'Covid képekben',
       'Alkotások',
       'Árak / elérhetőségek',
     ]
   );
+
+  assert.equal(
+    HEADER_CONFIG.en.primary.some((item) => item.path.includes('covid')),
+    false
+  );
+  assert.equal(normalizePath('/covid/'), '/');
+  assert.equal(normalizePath('/en/covid-2/'), '/en/home-2/');
 
   const szolgItem = primary[1];
   assert.equal(szolgItem.path, '/bemutatkozas/szolgaltatasok/');

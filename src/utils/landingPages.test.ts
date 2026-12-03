@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import rawSiteData from '../data/siteData.json';
@@ -316,20 +317,52 @@ test('all 28 landing pages have unique SEO titles, meta descriptions, headlines,
   assert.equal(jobbAgyfeltekesCount, 2);
 });
 
+const BLUE_SKY_PLACEHOLDER_MD5 = '41ce9de73c8a472f61b82b15025711d3';
+
+function isValidImageMagic(buf: Buffer): boolean {
+  if (buf.length < 12) return false;
+  // JPEG
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return true;
+  // PNG
+  if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) return true;
+  // GIF
+  if (buf[0] === 0x47 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x38) return true;
+  // WEBP (RIFF....WEBP)
+  if (
+    buf.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    buf.subarray(8, 12).toString('ascii') === 'WEBP'
+  ) {
+    return true;
+  }
+  return false;
+}
+
 function assertValidDiskImage(rel: string, context: string) {
   const diskPath = path.join(process.cwd(), 'public', rel);
   assert.equal(fs.existsSync(diskPath), true, `Missing image on disk for ${context}: ${rel}`);
+  // Verify exact case-sensitive filename match in directory
+  const dirEntries = fs.readdirSync(path.dirname(diskPath));
+  assert.equal(
+    dirEntries.includes(path.basename(diskPath)),
+    true,
+    `Case mismatch on disk for ${context}: ${rel}`
+  );
   const buf = fs.readFileSync(diskPath);
   assert.ok(buf.length > 32, `Empty/corrupt image on disk for ${context}: ${rel}`);
-  const head = buf.slice(0, 64).toString('utf8').trim().toLowerCase();
   assert.equal(
-    head.startsWith('<!doctype') || head.startsWith('<html'),
-    false,
-    `HTML stub masquerading as image on disk for ${context}: ${rel}`
+    isValidImageMagic(buf),
+    true,
+    `Invalid image header/magic bytes on disk for ${context}: ${rel}`
+  );
+  const md5 = crypto.createHash('md5').update(buf).digest('hex');
+  assert.notEqual(
+    md5,
+    BLUE_SKY_PLACEHOLDER_MD5,
+    `Blue-sky placeholder detected for ${context}: ${rel}`
   );
 }
 
-test('every image referenced across all 28 landing pages and all siteData pages/posts is verified as a real image file on disk', () => {
+test('every image referenced across all 28 landing pages, siteData (including HTML), and components exists as a valid image on disk', () => {
   for (const lp of LANDING_PAGES) {
     const imgs = [lp.heroImage, lp.sectionImage, ...lp.trustGallery.map((g) => g.src)];
     for (const rel of imgs) {
@@ -344,8 +377,17 @@ test('every image referenced across all 28 landing pages and all siteData pages/
     }
   }
 
+  const uploadRe = /\/wp-content\/uploads\/[^"'\s<>\\)]+/g;
+  const checkHtmlUploads = (html: string, context: string) => {
+    const matches = html.match(uploadRe) ?? [];
+    for (const rel of matches) {
+      assertValidDiskImage(rel, context);
+    }
+  };
+
   for (const page of rawSiteData.pages) {
     if (page.heroBg) assertValidDiskImage(page.heroBg, `page ${page.path} heroBg`);
+    if (page.contentHtml) checkHtmlUploads(page.contentHtml, `page ${page.path} contentHtml`);
     for (const g of page.gallery ?? []) {
       assertValidDiskImage(g.thumb, `page ${page.path} gallery.thumb`);
       assertValidDiskImage(g.full, `page ${page.path} gallery.full`);
@@ -356,11 +398,42 @@ test('every image referenced across all 28 landing pages and all siteData pages/
     if (post.featuredImage) {
       assertValidDiskImage(post.featuredImage, `post ${post.path} featuredImage`);
     }
+    if (post.contentHtml) checkHtmlUploads(post.contentHtml, `post ${post.path} contentHtml`);
     for (const g of post.gallery ?? []) {
       assertValidDiskImage(g.thumb, `post ${post.path} gallery.thumb`);
       assertValidDiskImage(g.full, `post ${post.path} gallery.full`);
     }
   }
+
+  // Verify zero blue-sky placeholder files remain in public/wp-content/uploads/2024/01
+  const uploadsDir = path.join(process.cwd(), 'public/wp-content/uploads/2024/01');
+  for (const fileName of fs.readdirSync(uploadsDir)) {
+    const buf = fs.readFileSync(path.join(uploadsDir, fileName));
+    assert.equal(isValidImageMagic(buf), true, `Corrupt file in uploads: ${fileName}`);
+    const md5 = crypto.createHash('md5').update(buf).digest('hex');
+    assert.notEqual(md5, BLUE_SKY_PLACEHOLDER_MD5, `Blue-sky placeholder still in uploads: ${fileName}`);
+  }
+
+  // Verify key restored pages and galleries
+  const byPath = new Map(rawSiteData.pages.map((p) => [p.path, p]));
+  const postsByPath = new Map(rawSiteData.posts.map((p) => [p.path, p]));
+
+  assert.ok(postsByPath.get('/bemutatkozas/idobeni-kotetlenseg/')?.contentHtml.includes('/wp-content/uploads/2024/01/24.jpg'));
+  assert.ok(postsByPath.get('/en/instruction/no-strict-timetable/')?.contentHtml.includes('/wp-content/uploads/2024/01/24.jpg'));
+  assert.equal(postsByPath.get('/bemutatkozas/mi-tortenik-a-muteremben/')?.gallery.length, 3);
+  assert.equal(postsByPath.get('/en/instruction/what-is-happening-in-the-studio/')?.gallery.length, 3);
+  assert.equal(postsByPath.get('/bemutatkozas/hogyan-kezdunk/')?.gallery.length, 10);
+  assert.equal(postsByPath.get('/en/instruction/how-do-we-start/')?.gallery.length, 10);
+  assert.ok(postsByPath.get('/bemutatkozas/rajzfelveteli-elokeszites/')?.contentHtml.includes('/wp-content/uploads/2024/01/76.jpg'));
+  assert.ok(postsByPath.get('/en/instruction/preparing-for-a-drawing-entrance-examination/')?.contentHtml.includes('/wp-content/uploads/2024/01/76.jpg'));
+  assert.equal(byPath.get('/covid/'), undefined);
+  assert.equal(byPath.get('/en/covid-2/'), undefined);
+  assert.equal(byPath.get('/alkotasok/falfestmenyek-faldekoraciok/')?.gallery.length, 48);
+  assert.equal(byPath.get('/en/arts/wall-decorations/')?.gallery.length, 48);
+  assert.equal(byPath.get('/festmenyek-grafikak/')?.gallery.length, 142);
+  assert.equal(byPath.get('/en/arts/paintings-graphics/')?.gallery.length, 142);
+  assert.equal(postsByPath.get('/alkotasok/fabri-krisztian/')?.featuredImage, '/wp-content/uploads/2024/01/artist_350w_500h_6.jpg');
+  assert.equal(postsByPath.get('/alkotasok/rakoczi-andras/')?.featuredImage, '/wp-content/uploads/2024/01/1122.webp');
 });
 
 test('findLandingPageByPath normalizes missing slashes, redirects legacy routes, and selects A/B variants', () => {

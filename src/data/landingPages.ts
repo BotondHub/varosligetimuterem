@@ -686,7 +686,7 @@ export const LANDING_PAGES: LandingPageData[] = [
     heroSubtitle:
       'Nincs otthon helyed festőállványnak, vagy hiányzik az inspiráló alkotói közösség? Ülj be hozzánk a Városliget melletti műtermünkbe!',
     heroImage: '/wp-content/uploads/2024/01/header-bgr.jpg',
-    sectionImage: '/wp-content/uploads/2024/01/70.jpg',
+    sectionImage: '/wp-content/uploads/2024/01/65.jpg',
     ctaLabel: 'ÉRDEKLŐDÖM',
     ctaLabelB: 'ÉRDEKEL A FOGLALKOZÁS',
     introHeading: 'Egy nyitott műterem 2002 óta azoknak, akik nem művészként élnek, de alkotni vágynak',
@@ -708,8 +708,8 @@ export const LANDING_PAGES: LandingPageData[] = [
       ],
     },
     trustGallery: [
-      { src: '/wp-content/uploads/2024/01/70.jpg', caption: 'A műterem belső tere és tárgyai' },
-      { src: '/wp-content/uploads/2024/01/71.jpg', caption: 'Alkotás a polcok és képek között' },
+      { src: '/wp-content/uploads/2024/01/65.jpg', caption: 'A műterem belső tere és tárgyai' },
+      { src: '/wp-content/uploads/2024/01/68.jpg', caption: 'Alkotás a polcok és képek között' },
       { src: '/wp-content/uploads/2024/01/69.jpg', caption: 'Műtermi inspirációk' },
       { src: '/wp-content/uploads/2024/01/1404.jpg', caption: 'Közösségi munka az Abonyi utcában' },
     ],
@@ -832,7 +832,7 @@ export const LANDING_PAGES: LandingPageData[] = [
       { src: '/wp-content/uploads/2024/01/600w_600h_22.jpg', caption: 'Molnár Lilla festménye – belső önkifejezés' },
       { src: '/wp-content/uploads/2024/01/artist_350w_500h_109.jpg', caption: 'Dóra alkotása – feltöltődés színekkel' },
       { src: '/wp-content/uploads/2024/01/1108.webp', caption: 'Mariann képe a műteremből' },
-      { src: '/wp-content/uploads/2024/01/63.jpg', caption: 'Nyugodt műtermi csend' },
+      { src: '/wp-content/uploads/2024/01/64.jpg', caption: 'Nyugodt műtermi csend' },
     ],
     testimonialIndices: [12, 9, 8],
     inquiryHeading: 'Kérj tájékoztatást a felnőtt kreatív kikapcsolódásról',
@@ -960,7 +960,7 @@ export const LANDING_PAGES: LandingPageData[] = [
     heroSubtitle:
       'Varga Zsófia a Képzőművészeti Főiskola festőművész-rajztanár szakán szerzett tudását adja át érthető, közvetlen és támogató formában.',
     heroImage: '/wp-content/uploads/2024/01/1920w_1080h_8.jpg',
-    sectionImage: '/wp-content/uploads/2024/01/71.jpg',
+    sectionImage: '/wp-content/uploads/2024/01/68.jpg',
     ctaLabel: 'SZERETNÉK JELENTKEZNI',
     ctaLabelB: 'ÉRDEKEL A FOGLALKOZÁS',
     introHeading: 'Képzőművészet emberközelből: sokszínűség és szakmai rendszer egyszerre',
@@ -982,8 +982,8 @@ export const LANDING_PAGES: LandingPageData[] = [
       ],
     },
     trustGallery: [
-      { src: '/wp-content/uploads/2024/01/71.jpg', caption: 'Képzőművészeti munka a műteremben' },
-      { src: '/wp-content/uploads/2024/01/21.jpg', caption: 'Fábri Krisztián alkotása' },
+      { src: '/wp-content/uploads/2024/01/68.jpg', caption: 'Képzőművészeti munka a műteremben' },
+      { src: '/wp-content/uploads/2024/01/artist_350w_500h_6.jpg', caption: 'Fábri Krisztián alkotása' },
       { src: '/wp-content/uploads/2024/01/artist_350w_500h_99.jpg', caption: 'Pethő Mariann festménye' },
       { src: '/wp-content/uploads/2024/01/266.jpg', caption: 'Varga Sándor grafikája' },
     ],

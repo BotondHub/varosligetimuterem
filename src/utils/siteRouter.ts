@@ -23,6 +23,8 @@ const PATH_ALIASES: Record<string, string> = {
   '/rajzoktatas-gyerekeknek-budapest/': '/rajzoktatas-gyerekeknek/',
   '/festeszet-oktatas-budapest/': '/festeszet-oktatas/',
   '/rajzoktatas-budapest/': '/rajziskola/',
+  '/covid/': '/',
+  '/en/covid-2/': '/en/home-2/',
 };
 
 const HU_TO_EN_MAP: Record<string, string> = {
@@ -36,7 +38,6 @@ const HU_TO_EN_MAP: Record<string, string> = {
   '/bemutatkozas/rajzfelveteli-elokeszites/':
     '/en/instruction/preparing-for-a-drawing-entrance-examination/',
   '/rajziskola-kepekben/': '/en/drawing-school-in-pictures/',
-  '/covid/': '/en/covid-2/',
   '/alkotasok/': '/en/arts/',
   '/en/alkotasok/': '/en/arts/',
   '/arak-elerhetosegek/': '/en/prices-contact/',

@@ -22,7 +22,7 @@ export const MasonryGallery: React.FC<MasonryGalleryProps> = ({
       <div
         className={
           isGrid5
-            ? 'grid grid-cols-2 md:grid-cols-5 gap-3 items-start'
+            ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 items-start'
             : 'columns-2 sm:columns-3 lg:columns-4 gap-3 space-y-3'
         }
       >
