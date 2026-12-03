@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import type { GalleryImage } from '../types/site';
+import { resolveMediaUrl } from '../utils/mediaResolver';
 
 interface LightboxModalProps {
   images: GalleryImage[];
@@ -70,7 +71,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <img
-          src={current.full || current.thumb}
+          src={resolveMediaUrl(current.full || current.thumb)}
           alt={current.alt || ''}
           className="max-w-full max-h-[82vh] object-contain shadow-2xl"
         />

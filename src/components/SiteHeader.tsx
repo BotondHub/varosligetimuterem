@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { HEADER_CONFIG } from '../data/siteNavigation';
 import { getAlternateLanguagePath, type Lang } from '../utils/siteRouter';
+import { resolveMediaUrl } from '../utils/mediaResolver';
 
 interface SiteHeaderProps {
   currentPath: string;
@@ -27,10 +28,11 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
     onNavigate(path);
   };
 
-  const logoSrc =
+  const logoSrc = resolveMediaUrl(
     lang === 'en'
       ? '/wp-content/uploads/2024/01/logo_en.png'
-      : '/wp-content/uploads/2024/01/logo.png';
+      : '/wp-content/uploads/2024/01/logo.png'
+  );
 
   return (
     <>
@@ -67,7 +69,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
                   className="inline-flex items-center justify-center p-1 hover:opacity-80 transition-opacity"
                 >
                   <img
-                    src="/wp-content/uploads/2024/01/home.png"
+                    src={resolveMediaUrl('/wp-content/uploads/2024/01/home.png')}
                     alt=""
                     className="w-[33px] h-[28px] object-contain"
                   />
@@ -193,7 +195,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
             aria-label={cfg.logoAlt}
           >
             <img
-              src="/wp-content/uploads/2024/01/mobil-logo.png"
+              src={resolveMediaUrl('/wp-content/uploads/2024/01/mobil-logo.png')}
               alt={cfg.logoAlt}
               className="w-[222px] max-w-[68vw] h-auto object-contain"
             />

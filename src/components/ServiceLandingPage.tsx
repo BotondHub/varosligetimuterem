@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Award,
   Brush,
@@ -19,9 +19,11 @@ import {
 import type { GalleryImage, TestimonialItem } from '../types/site';
 import { validateInquiryForm } from '../utils/siteRouter';
 import { trackConversionEvent } from '../utils/analytics';
+import { InquirySubmitError, submitInquiryForm } from '../utils/inquiryClient';
 import { LandingHeader } from './LandingHeader';
 import { LightboxModal } from './LightboxModal';
 import type { InquirySuccessPayload } from './InquiryForm';
+import { resolveMediaUrl } from '../utils/mediaResolver';
 
 interface ServiceLandingPageProps {
   page: LandingPageData;
@@ -79,12 +81,19 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
+  const [website, setWebsite] = useState('');
   const [errors, setErrors] = useState<{ email?: string; message?: string }>(
     {}
   );
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState('');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const submittingRef = useRef(false);
+  const formLoadedAtRef = useRef<number>(Date.now());
+
+  useEffect(() => {
+    formLoadedAtRef.current = Date.now();
+  }, [page.path]);
 
   const matchedTestimonials = useMemo(() => {
     return page.testimonialIndices
@@ -118,53 +127,51 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submittingRef.current) return;
+
     setServerError('');
     const result = validateInquiryForm({ name, email, message }, 'hu');
     if (!result.valid) {
       setErrors(result.errors);
       return;
     }
+
     setErrors({});
+    submittingRef.current = true;
     setSubmitting(true);
     try {
-      const res = await fetch('/api/inquiry', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'same-origin',
-        body: JSON.stringify({
-          name,
-          email,
-          message: `[${page.serviceName}] ${message.trim()}`,
-          lang: 'hu',
-          source: 'service-landing',
-          serviceName: page.serviceName,
-        }),
+      const submitted = await submitInquiryForm({
+        name,
+        email,
+        message: message.trim(),
+        lang: 'hu',
+        source: 'service-landing',
+        serviceName: page.serviceName,
+        pagePath: page.path,
+        website,
+        formLoadedAt: formLoadedAtRef.current,
       });
-      const body = await res.json().catch(() => ({}));
-      if (
-        !res.ok ||
-        !body?.ok ||
-        typeof body?.inquiryId !== 'string' ||
-        typeof body?.accessToken !== 'string'
-      ) {
-        throw new Error(body?.error || 'Sikertelen küldés');
-      }
       trackConversionEvent('generate_lead', {
         service: page.serviceName,
         landing_path: page.path,
         variant: resolved.variant,
-        inquiry_id: body.inquiryId,
+        inquiry_id: submitted.inquiryId,
       });
       onInquirySuccess({
-        inquiryId: body.inquiryId,
-        accessToken: body.accessToken,
+        inquiryId: submitted.inquiryId,
+        accessToken: submitted.accessToken,
         serviceName: page.serviceName,
       });
-    } catch {
-      setServerError(
-        'Az üzenet küldése sikertelen volt. Kérjük, próbáld újra vagy írj a varosligetimuterem@gmail.com címre.'
-      );
+    } catch (err) {
+      if (err instanceof InquirySubmitError) {
+        setServerError(err.message);
+      } else {
+        setServerError(
+          'Az üzenet küldése sikertelen volt. Kérjük, próbáld újra vagy írj a varosligetimuterem@gmail.com címre.'
+        );
+      }
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
@@ -188,7 +195,7 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
         {/* A) Above-the-fold Hero Section */}
         <section
           className="relative w-full min-h-[600px] lg:min-h-[670px] flex items-center bg-cover bg-center bg-no-repeat pt-28 pb-16 px-6"
-          style={{ backgroundImage: `url("${page.heroImage}")` }}
+          style={{ backgroundImage: `url("${resolveMediaUrl(page.heroImage)}")` }}
         >
           <div
             className="absolute inset-0 bg-gradient-to-b from-[#0b4b6e]/75 via-[#0e5f8c]/60 to-[#0a3c59]/82 pointer-events-none"
@@ -309,7 +316,7 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
               </div>
               <div className="lg:col-span-5">
                 <img
-                  src={page.sectionImage}
+                  src={resolveMediaUrl(page.sectionImage)}
                   alt={page.serviceName}
                   className="w-full aspect-[4/3] object-cover border border-[#1283c0]/15 shadow-sm"
                 />
@@ -521,7 +528,7 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
                 >
                   <div className="overflow-hidden aspect-[4/3]">
                     <img
-                      src={item.src}
+                      src={resolveMediaUrl(item.src)}
                       alt={`${page.serviceName} – ${item.caption}`}
                       className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                     />
@@ -554,7 +561,7 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
                     className="bg-white p-6 flex flex-col items-center text-center shadow-sm border-t-4 border-t-[#0ea5b8] m-0"
                   >
                     <img
-                      src={t.img}
+                      src={resolveMediaUrl(t.img)}
                       alt={t.name}
                       className="w-28 h-28 object-cover mb-4 border border-[#1283c0]/20"
                     />
@@ -593,6 +600,19 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
                 </div>
 
                 <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                  {/* Invisible anti-spam honeypot */}
+                  <div className="sr-only" aria-hidden="true">
+                    <label htmlFor="landing-inquiry-website">Website</label>
+                    <input
+                      id="landing-inquiry-website"
+                      name="website"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={website}
+                      onChange={(e) => setWebsite(e.target.value)}
+                    />
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label
@@ -670,7 +690,7 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
                       disabled={submitting}
                       className="bg-[#ce0508] hover:bg-[#940507] disabled:opacity-60 text-white font-heading font-bold text-[18px] uppercase px-7 py-3 transition-colors cursor-pointer"
                     >
-                      {submitting ? 'Küldés...' : resolved.ctaLabel}
+                      {submitting ? 'Küldés folyamatban...' : resolved.ctaLabel}
                     </button>
                     <span className="font-serif-body text-[15px] text-[#718096]">
                       Bejelentkezni legkésőbb aznap 14 óráig szükséges.
@@ -683,7 +703,7 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
               <div className="lg:col-span-5 bg-[#f6f5f0] p-6 space-y-5 border border-[#1283c0]/15">
                 <div className="flex items-center gap-4">
                   <img
-                    src="/wp-content/uploads/2024/01/erdeklodes.jpg"
+                    src={resolveMediaUrl('/wp-content/uploads/2024/01/erdeklodes.jpg')}
                     alt="Varga Zsófia festőművész-rajztanár"
                     className="w-24 h-24 object-cover border border-[#1283c0]/20 shrink-0"
                   />

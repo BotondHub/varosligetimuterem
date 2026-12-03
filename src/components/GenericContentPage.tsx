@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import type { GalleryImage } from '../types/site';
 import { MasonryGallery } from './MasonryGallery';
 import { normalizePath } from '../utils/siteRouter';
+import { resolveHtmlMediaUrls, resolveMediaUrl } from '../utils/mediaResolver';
 
 interface GenericContentPageProps {
   contentHtml: string;
@@ -73,7 +74,7 @@ export const GenericContentPage: React.FC<GenericContentPageProps> = ({
     );
     const slotIdx = cleaned.indexOf(GALLERY_SLOT_MARKER);
     if (slotIdx === -1) {
-      return { beforeHtml: cleaned, afterHtml: '' };
+      return { beforeHtml: resolveHtmlMediaUrls(cleaned), afterHtml: '' };
     }
     // Also clean out any empty wrapping row around the slot marker so there are no extra vertical gaps
     const rawBefore = cleaned.slice(0, slotIdx);
@@ -86,7 +87,10 @@ export const GenericContentPage: React.FC<GenericContentPageProps> = ({
       /^\s*<\/div>\s*<\/div>\s*<\/div>\s*<\/div>/i,
       ''
     );
-    return { beforeHtml: before, afterHtml: after };
+    return {
+      beforeHtml: resolveHtmlMediaUrls(before),
+      afterHtml: resolveHtmlMediaUrls(after),
+    };
   }, [contentHtml]);
 
   const hasBeforeProse = useMemo(() => hasVisibleHtmlContent(beforeHtml), [beforeHtml]);
@@ -125,7 +129,7 @@ export const GenericContentPage: React.FC<GenericContentPageProps> = ({
         ) : !hasVisibleProse && featuredImage ? (
           <div className="max-w-md mx-auto">
             <img
-              src={featuredImage}
+              src={resolveMediaUrl(featuredImage)}
               alt={title || ''}
               className="w-full h-auto block shadow-sm"
             />

@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Lang } from '../utils/siteRouter';
 import { InquiryForm, type InquirySuccessPayload } from './InquiryForm';
+import { resolveMediaUrl } from '../utils/mediaResolver';
 
 interface InquiryPageProps {
   lang: Lang;
@@ -25,7 +26,7 @@ export const InquiryPage: React.FC<InquiryPageProps> = ({
           {/* Right: Portrait */}
           <div className="flex justify-center md:justify-start">
             <img
-              src="/wp-content/uploads/2024/01/erdeklodes.jpg"
+              src={resolveMediaUrl('/wp-content/uploads/2024/01/erdeklodes.jpg')}
               alt="Varga Zsófia"
               className="w-full max-w-[415px] h-auto object-cover"
             />

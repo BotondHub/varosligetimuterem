@@ -1,5 +1,6 @@
 import React from 'react';
 import type { PostEntry } from '../types/site';
+import { resolveMediaUrl } from '../utils/mediaResolver';
 
 interface ArtsDirectoryPageProps {
   posts: PostEntry[];
@@ -29,7 +30,7 @@ export const ArtsDirectoryPage: React.FC<ArtsDirectoryPageProps> = ({
               className="block w-full aspect-[2/3] overflow-hidden bg-[#f6f5f0]"
             >
               <img
-                src={post.featuredImage}
+                src={resolveMediaUrl(post.featuredImage)}
                 alt={post.title}
                 decoding="async"
                 className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"

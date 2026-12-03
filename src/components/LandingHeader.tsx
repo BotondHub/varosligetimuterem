@@ -1,4 +1,5 @@
 import React from 'react';
+import { resolveMediaUrl } from '../utils/mediaResolver';
 
 interface LandingHeaderProps {
   ctaLabel: string;
@@ -32,7 +33,7 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
             className="inline-flex items-center shrink-0"
           >
             <img
-              src="/wp-content/uploads/2024/01/logo.png"
+              src={resolveMediaUrl('/wp-content/uploads/2024/01/logo.png')}
               alt="Városligeti Nyitott Műterem"
               className="max-w-[360px] h-auto max-h-[72px] object-contain"
             />
@@ -65,7 +66,7 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
           className="inline-block shrink-0"
         >
           <img
-            src="/wp-content/uploads/2024/01/mobil-logo.png"
+            src={resolveMediaUrl('/wp-content/uploads/2024/01/mobil-logo.png')}
             alt="Városligeti Nyitott Műterem"
             className="w-[175px] max-w-[52vw] h-auto object-contain"
           />

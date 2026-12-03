@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { GalleryImage } from '../types/site';
 import { LightboxModal } from './LightboxModal';
+import { resolveMediaUrl } from '../utils/mediaResolver';
 
 interface MasonryGalleryProps {
   images: GalleryImage[];
@@ -38,7 +39,7 @@ export const MasonryGallery: React.FC<MasonryGalleryProps> = ({
               className="group block w-full p-0 bg-transparent border-0 overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1283c0]"
             >
               <img
-                src={img.thumb}
+                src={resolveMediaUrl(img.thumb)}
                 alt={img.alt || ''}
                 decoding="async"
                 className="w-full h-auto block transition-transform duration-200 group-hover:scale-[1.02]"

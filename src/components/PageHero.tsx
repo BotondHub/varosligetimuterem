@@ -1,5 +1,6 @@
 import React from 'react';
 import type { BreadcrumbItem } from '../utils/siteRouter';
+import { resolveMediaUrl } from '../utils/mediaResolver';
 
 interface PageHeroProps {
   title: string;
@@ -25,13 +26,17 @@ export const PageHero: React.FC<PageHeroProps> = ({
     }
   };
 
+  const resolvedHeroBg = resolveMediaUrl(
+    heroBg || '/wp-content/uploads/2024/01/1920w_1080h_7-1.jpg'
+  );
+
   return (
     <>
       {/* Full-viewport Hero Banner */}
       <section
         className={`relative w-full min-h-screen flex items-center justify-center bg-cover ${bgPositionClassName || 'bg-center'} bg-no-repeat`}
         style={{
-          backgroundImage: `url("${heroBg || '/wp-content/uploads/2024/01/1920w_1080h_7-1.jpg'}")`,
+          backgroundImage: `url("${resolvedHeroBg}")`,
         }}
       >
         {overlayClassName && (

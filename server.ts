@@ -3,11 +3,19 @@ import fs from 'fs';
 import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import crypto from 'node:crypto';
 import {
   ThankYouSessionStore,
   extractThankYouTokenFromRequest,
   formatThankYouSetCookie,
 } from './src/utils/thankYouSession';
+import {
+  SlidingWindowRateLimiter,
+  resolveMailTransportConfig,
+  sendInquiryEmail,
+  validateAndNormalizeInquiryPayload,
+  type NormalizedInquiry,
+} from './src/server/inquiryMailer';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -21,19 +29,33 @@ const MIME_TYPES: Record<string, string> = {
   '.svg': 'image/svg+xml',
 };
 
-interface InquiryRecord {
-  id: string;
-  name: string;
-  email: string;
-  message: string;
-  lang: string;
-  source?: string;
-  serviceName?: string;
-  createdAt: string;
+const thankYouSessions = new ThankYouSessionStore();
+const inquiryRateLimiter = new SlidingWindowRateLimiter(5, 15 * 60 * 1000);
+
+function getClientIp(req: express.Request): string {
+  const forwarded = req.headers['x-forwarded-for'];
+  if (typeof forwarded === 'string' && forwarded.trim()) {
+    return forwarded.split(',')[0].trim();
+  }
+  return req.socket.remoteAddress || 'unknown';
 }
 
-const inquiries: InquiryRecord[] = [];
-const thankYouSessions = new ThankYouSessionStore();
+function isAllowedSameOriginPost(req: express.Request): boolean {
+  const xrw = req.headers['x-requested-with'];
+  if (typeof xrw === 'string' && xrw.toLowerCase() === 'fetch') {
+    return true;
+  }
+  const origin = req.headers.origin;
+  const host = (req.headers['x-forwarded-host'] || req.headers.host || '').toString().split(',')[0].trim();
+  if (typeof origin === 'string' && origin && host) {
+    try {
+      return new URL(origin).host === host;
+    } catch {
+      return false;
+    }
+  }
+  return !origin;
+}
 
 function resolvePort(): number {
   const portEqArg = process.argv.find((arg) => arg.startsWith('--port='));
@@ -58,54 +80,90 @@ async function startServer() {
   const httpServer = http.createServer(app);
   const port = resolvePort();
 
-  app.use(express.json());
+  app.use(express.json({ limit: '16kb' }));
 
-  app.post('/api/inquiry', (req, res) => {
-    const { name, email, message, lang, source, serviceName } = req.body ?? {};
-    if (
-      typeof email !== 'string' ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
-    ) {
-      res.status(400).json({ error: 'Invalid email address.' });
+  app.post('/api/inquiry', async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+
+    if (!isAllowedSameOriginPost(req)) {
+      res.status(403).json({
+        ok: false,
+        code: 'FORBIDDEN_ORIGIN',
+        error: 'A kérés forrása nem engedélyezett.',
+      });
       return;
     }
-    if (typeof message !== 'string' || !message.trim()) {
-      res.status(400).json({ error: 'Message is required.' });
+
+    const clientIp = getClientIp(req);
+    const rateCheck = inquiryRateLimiter.check(clientIp);
+    if (!rateCheck.allowed) {
+      res.setHeader('Retry-After', String(rateCheck.retryAfterSec));
+      res.status(429).json({
+        ok: false,
+        code: 'RATE_LIMITED',
+        error:
+          'Túl sok beküldés történt rövid idő alatt. Kérjük, várj néhány percet, majd próbáld újra.',
+      });
       return;
     }
 
-    const normalizedLang = lang === 'en' ? 'en' : 'hu';
-    const cleanService =
-      typeof serviceName === 'string' && serviceName.trim()
-        ? serviceName.trim().slice(0, 120)
-        : undefined;
-    const cleanSource =
-      typeof source === 'string' && source.trim()
-        ? source.trim().slice(0, 80)
-        : undefined;
+    const validation = validateAndNormalizeInquiryPayload(req.body);
+    if (!validation.ok) {
+      res.status(validation.status).json({
+        ok: false,
+        code: validation.code,
+        error: validation.error,
+        ...(validation.fieldErrors ? { fieldErrors: validation.fieldErrors } : {}),
+      });
+      return;
+    }
 
-    const record: InquiryRecord = {
-      id: `inq_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-      name: typeof name === 'string' ? name.trim() : '',
-      email: email.trim(),
-      message: message.trim(),
-      lang: normalizedLang,
-      source: cleanSource,
-      serviceName: cleanService,
+    const record: NormalizedInquiry = {
+      id: `inq_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
+      ...validation.data,
       createdAt: new Date().toISOString(),
     };
-    inquiries.push(record);
+
+    const mailResult = await sendInquiryEmail(record);
+    if (!mailResult.ok) {
+      // Log strictly non-PII technical diagnostics for server operators
+      console.error('[inquiry-mail-error]', {
+        inquiryId: record.id,
+        source: record.source,
+        provider: mailResult.provider,
+        code: mailResult.code,
+        diagnostic: mailResult.diagnostic,
+        ...(mailResult.missingFields?.length
+          ? { missingFields: mailResult.missingFields }
+          : {}),
+      });
+
+      const status = mailResult.code === 'MAIL_NOT_CONFIGURED' ? 503 : 502;
+      const userError =
+        record.lang === 'en'
+          ? 'Our email delivery service is temporarily unavailable, so your message was not sent. Please try again shortly or email varosligetimuterem@gmail.com directly.'
+          : 'Az üzenet elküldése technikai hiba miatt nem sikerült, a levél nem ment el. Kérjük, próbáld újra később, vagy írj közvetlenül a varosligetimuterem@gmail.com címre.';
+
+      res.status(status).json({
+        ok: false,
+        emailDelivered: false,
+        code: mailResult.code,
+        error: userError,
+      });
+      return;
+    }
 
     const session = thankYouSessions.createSession({
       inquiryId: record.id,
-      serviceName: cleanService,
-      lang: normalizedLang,
+      serviceName: record.serviceName,
+      lang: record.lang,
     });
 
     res.setHeader('Set-Cookie', formatThankYouSetCookie(session.token));
-    res.setHeader('Cache-Control', 'no-store');
     res.status(200).json({
       ok: true,
+      emailDelivered: true,
       inquiryId: record.id,
       accessToken: session.token,
     });
@@ -132,7 +190,8 @@ async function startServer() {
   });
 
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true });
+    const mailConfig = resolveMailTransportConfig();
+    res.json({ ok: true, mailConfigured: mailConfig.configured });
   });
 
   // Serve bundled media under /wp-content/uploads locally with image magic-byte validation

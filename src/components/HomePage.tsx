@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Phone } from 'lucide-react';
 import { HU_HERO_SVG, EN_HERO_SVG } from '../data/heroSvgs';
 import { wrapSlideIndex, type Lang } from '../utils/siteRouter';
+import { resolveMediaUrl } from '../utils/mediaResolver';
 import type { HomeData, PostEntry } from '../types/site';
 
 interface HomePageProps {
@@ -68,13 +69,13 @@ export const HomePage: React.FC<HomePageProps> = ({
       <section
         className="relative w-full h-screen min-h-[600px] bg-cover bg-top bg-no-repeat flex flex-col justify-end overflow-hidden"
         style={{
-          backgroundImage: 'url("/wp-content/uploads/2024/01/main-1.jpg")',
+          backgroundImage: `url("${resolveMediaUrl('/wp-content/uploads/2024/01/main-1.jpg')}")`,
         }}
       >
         <div
           className="absolute inset-0 bg-cover bg-top bg-no-repeat pointer-events-none animate-hero-fade"
           style={{
-            backgroundImage: 'url("/wp-content/uploads/2024/01/main-4.jpg")',
+            backgroundImage: `url("${resolveMediaUrl('/wp-content/uploads/2024/01/main-4.jpg')}")`,
           }}
           aria-hidden="true"
         />
@@ -104,7 +105,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       <section
         className="relative w-full min-h-screen flex items-center justify-center parallax-bg px-6 py-12"
         style={{
-          backgroundImage: 'url("/wp-content/uploads/2024/01/main-bgr-1.jpg")',
+          backgroundImage: `url("${resolveMediaUrl('/wp-content/uploads/2024/01/main-bgr-1.jpg')}")`,
         }}
       >
         <div className="max-w-[1290px] mx-auto text-center flex flex-col items-center gap-7">
@@ -126,7 +127,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         <div
           className="w-full min-h-[420px] md:min-h-[650px] bg-cover bg-center"
           style={{
-            backgroundImage: 'url("/wp-content/uploads/2024/01/main-bgr-2.jpg")',
+            backgroundImage: `url("${resolveMediaUrl('/wp-content/uploads/2024/01/main-bgr-2.jpg')}")`,
           }}
           role="img"
           aria-label={
@@ -158,7 +159,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 >
                   <div
                     className="w-full aspect-square bg-cover bg-center mb-5"
-                    style={{ backgroundImage: `url("${item.img}")` }}
+                    style={{ backgroundImage: `url("${resolveMediaUrl(item.img)}")` }}
                     role="img"
                     aria-label={item.name}
                   />
@@ -211,7 +212,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       <section
         className="relative w-full min-h-screen flex items-center justify-center parallax-bg px-6 py-12"
         style={{
-          backgroundImage: 'url("/wp-content/uploads/2024/01/main-bgr-2.jpg")',
+          backgroundImage: `url("${resolveMediaUrl('/wp-content/uploads/2024/01/main-bgr-2.jpg')}")`,
         }}
       >
         <div className="max-w-[1290px] mx-auto text-center flex flex-col items-center gap-6">
@@ -253,7 +254,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     className="block w-full overflow-hidden group"
                   >
                     <img
-                      src={item.featuredImage}
+                      src={resolveMediaUrl(item.featuredImage)}
                       alt={item.title}
                       className="w-full aspect-[4/3] object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                     />
@@ -311,7 +312,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       <section
         className="relative w-full min-h-screen flex items-center justify-center parallax-bg px-6 py-12"
         style={{
-          backgroundImage: 'url("/wp-content/uploads/2024/01/footer-bgr.jpg")',
+          backgroundImage: `url("${resolveMediaUrl('/wp-content/uploads/2024/01/footer-bgr.jpg')}")`,
         }}
       >
         <div className="max-w-[1290px] mx-auto text-center flex flex-col items-center gap-7">

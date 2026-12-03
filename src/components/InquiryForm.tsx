@@ -1,5 +1,6 @@
-import React, { useId, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import { trackConversionEvent } from '../utils/analytics';
+import { InquirySubmitError, submitInquiryForm } from '../utils/inquiryClient';
 import { validateInquiryForm, type Lang } from '../utils/siteRouter';
 
 export interface InquirySuccessPayload {
@@ -26,64 +27,65 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
   const nameId = `inquiry-name-${uid}`;
   const emailId = `inquiry-email-${uid}`;
   const messageId = `inquiry-message-${uid}`;
+  const honeypotId = `inquiry-website-${uid}`;
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
+  const [website, setWebsite] = useState('');
   const [errors, setErrors] = useState<{ email?: string; message?: string }>({});
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState('');
+  const submittingRef = useRef(false);
+  const formLoadedAtRef = useRef<number>(Date.now());
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submittingRef.current) return;
+
     setServerError('');
     const result = validateInquiryForm({ name, email, message }, lang);
     if (!result.valid) {
       setErrors(result.errors);
       return;
     }
+
     setErrors({});
+    submittingRef.current = true;
     setSubmitting(true);
     try {
-      const res = await fetch('/api/inquiry', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'same-origin',
-        body: JSON.stringify({
-          name,
-          email,
-          message,
-          lang,
-          source,
-          serviceName,
-        }),
+      const submitted = await submitInquiryForm({
+        name,
+        email,
+        message,
+        lang,
+        source,
+        serviceName,
+        website,
+        formLoadedAt: formLoadedAtRef.current,
       });
-      const body = await res.json().catch(() => ({}));
-      if (
-        !res.ok ||
-        !body?.ok ||
-        typeof body?.inquiryId !== 'string' ||
-        typeof body?.accessToken !== 'string'
-      ) {
-        throw new Error(body?.error || 'Request failed');
-      }
       trackConversionEvent('generate_lead', {
         form_source: source,
-        inquiry_id: body.inquiryId,
+        inquiry_id: submitted.inquiryId,
         lang,
       });
       onSuccess({
-        inquiryId: body.inquiryId,
-        accessToken: body.accessToken,
+        inquiryId: submitted.inquiryId,
+        accessToken: submitted.accessToken,
         serviceName,
       });
-    } catch {
-      setServerError(
-        isEn
-          ? 'Could not send your message. Please try again or email varosligetimuterem@gmail.com.'
-          : 'Az üzenet küldése sikertelen volt. Kérjük, próbáld újra vagy írj a varosligetimuterem@gmail.com címre.'
-      );
+    } catch (err) {
+      if (err instanceof InquirySubmitError) {
+        setServerError(err.message);
+      } else {
+        setServerError(
+          isEn
+            ? 'Could not send your message. Please try again or email varosligetimuterem@gmail.com.'
+            : 'Az üzenet küldése sikertelen volt. Kérjük, próbáld újra vagy írj a varosligetimuterem@gmail.com címre.'
+        );
+      }
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
@@ -113,6 +115,20 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
       </p>
 
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
+        {/* Invisible anti-spam honeypot */}
+        <div className="sr-only" aria-hidden="true">
+          <label htmlFor={honeypotId}>Website</label>
+          <input
+            id={honeypotId}
+            name="website"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+          />
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label
@@ -193,7 +209,7 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
             {submitting
               ? isEn
                 ? 'Sending...'
-                : 'Küldés...'
+                : 'Küldés folyamatban...'
               : isEn
                 ? 'Send'
                 : 'Elküld'}
