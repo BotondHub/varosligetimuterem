@@ -1,11 +1,20 @@
-import type { CloudflarePagesEnv, PagesFunction } from '../cloudflare';
+// Core Cloudflare Worker request router handling /api/health, /api/inquiry,
+// /koszonom noindex headers, and static asset fallback via env.ASSETS.fetch(request).
+
+import type { WorkerEnv } from './types';
 import {
   validateAndNormalizeInquiryPayload,
   type NormalizedInquiry,
-} from '../_lib/inquiryValidation';
-import { sendEdgeSmtpEmail } from '../_lib/smtpClient';
+} from './inquiryValidation';
+import {
+  resolveEdgeSmtpConfig,
+  sendEdgeSmtpEmail,
+  verifyEdgeSmtp,
+  type EdgeSocketConnector,
+} from './smtpClient';
 
 const MAX_BODY_BYTES = 16 * 1024;
+const WORKER_SERVICE_NAME = 'varosligeti-inquiry-worker';
 
 function jsonResponse(
   payload: Record<string, unknown>,
@@ -53,8 +62,77 @@ function generateInquiryId(): string {
   return `inq_${Date.now()}_${hex}`;
 }
 
-export const onRequestPost: PagesFunction<CloudflarePagesEnv> = async (context) => {
-  const { request, env } = context;
+async function handleHealth(
+  request: Request,
+  env: WorkerEnv,
+  connector: EdgeSocketConnector
+): Promise<Response> {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return jsonResponse(
+      { ok: false, error: 'Method Not Allowed' },
+      405,
+      { Allow: 'GET, HEAD' }
+    );
+  }
+
+  const url = new URL(request.url);
+  const runVerify = url.searchParams.get('verify') === '1';
+  const config = resolveEdgeSmtpConfig(env);
+
+  const payload: Record<string, unknown> = {
+    ok: true,
+    service: WORKER_SERVICE_NAME,
+    runtime: 'cloudflare-workers',
+    mailConfigured: config.configured,
+    smtpHost: config.smtp?.host ?? null,
+    smtpPort: config.smtp?.port ?? null,
+    smtpSecure: config.smtp?.secure ?? null,
+    fromName: config.fromName,
+    ...(config.missingFields.length > 0 ? { missingFields: config.missingFields } : {}),
+  };
+
+  if (runVerify && request.method === 'GET') {
+    const verification = await verifyEdgeSmtp(env, { connector });
+    if (!verification.ok) {
+      console.error('[worker-smtp-verify-error]', {
+        configured: verification.configured,
+        host: verification.host,
+        port: verification.port,
+        secure: verification.secure,
+        code: verification.code,
+        responseCode: verification.responseCode,
+        command: verification.command,
+        missingFields: verification.missingFields,
+        diagnostic: verification.diagnostic,
+      });
+    }
+    payload.smtpVerified = verification.ok;
+    if (!verification.ok && verification.code) {
+      payload.smtpErrorCode = verification.code;
+      if (verification.responseCode) {
+        payload.smtpResponseCode = verification.responseCode;
+      }
+      if (verification.command) {
+        payload.smtpCommand = verification.command;
+      }
+    }
+  }
+
+  return jsonResponse(payload, 200);
+}
+
+async function handleInquiry(
+  request: Request,
+  env: WorkerEnv,
+  connector: EdgeSocketConnector
+): Promise<Response> {
+  if (request.method !== 'POST') {
+    return jsonResponse(
+      { ok: false, emailDelivered: false, error: 'Method Not Allowed' },
+      405,
+      { Allow: 'POST' }
+    );
+  }
 
   if (!isAllowedSameOriginPost(request)) {
     return jsonResponse(
@@ -115,10 +193,9 @@ export const onRequestPost: PagesFunction<CloudflarePagesEnv> = async (context) 
     createdAt: new Date().toISOString(),
   };
 
-  const mailResult = await sendEdgeSmtpEmail(record, env);
+  const mailResult = await sendEdgeSmtpEmail(record, env, { connector });
   if (!mailResult.ok) {
-    // Log strictly non-PII, non-secret SMTP diagnostics for Cloudflare logs
-    console.error('[cf-inquiry-mail-error]', {
+    console.error('[worker-inquiry-mail-error]', {
       inquiryId: record.id,
       source: record.source,
       provider: mailResult.provider,
@@ -159,4 +236,44 @@ export const onRequestPost: PagesFunction<CloudflarePagesEnv> = async (context) 
     },
     200
   );
-};
+}
+
+export async function handleWorkerRequest(
+  request: Request,
+  env: WorkerEnv,
+  options: { connector: EdgeSocketConnector }
+): Promise<Response> {
+  const url = new URL(request.url);
+  const path = url.pathname.toLowerCase();
+
+  if (path === '/api/health' || path === '/api/health/') {
+    return handleHealth(request, env, options.connector);
+  }
+
+  if (path === '/api/inquiry' || path === '/api/inquiry/') {
+    return handleInquiry(request, env, options.connector);
+  }
+
+  // Never let unknown /api/* routes fall through to static index.html
+  if (path === '/api' || path.startsWith('/api/')) {
+    return jsonResponse({ ok: false, error: 'Not Found' }, 404);
+  }
+
+  // Serve static SPA assets via Cloudflare ASSETS binding
+  const assetResponse = await env.ASSETS.fetch(request);
+
+  if (
+    (request.method === 'GET' || request.method === 'HEAD') &&
+    (path === '/koszonom' || path === '/koszonom/')
+  ) {
+    const headers = new Headers(assetResponse.headers);
+    headers.set('X-Robots-Tag', 'noindex, nofollow');
+    return new Response(assetResponse.body, {
+      status: assetResponse.status,
+      statusText: assetResponse.statusText,
+      headers,
+    });
+  }
+
+  return assetResponse;
+}

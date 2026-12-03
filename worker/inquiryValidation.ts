@@ -1,5 +1,5 @@
 // Pure Web-Standard validation, sanitization, and email content builder
-// shared across Cloudflare Pages Functions with zero Node.js dependencies.
+// for the Cloudflare Worker inquiry backend (zero Node.js dependencies).
 
 export const INQUIRY_RECIPIENT_EMAIL = 'varosligetimuterem@gmail.com';
 export const DEFAULT_MIN_FORM_DWELL_MS = 1200;

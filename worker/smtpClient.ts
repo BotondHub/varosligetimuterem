@@ -1,8 +1,8 @@
-// Native Cloudflare Workers / Pages Functions Gmail SMTP client over `cloudflare:sockets`
+// Native Cloudflare Workers Gmail SMTP client over `cloudflare:sockets`
 // supporting implicit TLS (port 465, secureTransport: 'on') and STARTTLS (port 587),
 // full RFC 5321/4954/5322/2047 UTF-8 MIME formatting, AUTH PLAIN/LOGIN, and verify().
 
-import type { CloudflarePagesEnv } from '../cloudflare';
+import type { WorkerEnv } from './types';
 import {
   EMAIL_RE,
   INQUIRY_RECIPIENT_EMAIL,
@@ -74,7 +74,7 @@ export type EdgeSocketConnector = (
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
-function readCleanEnv(env: CloudflarePagesEnv, key: string): string {
+function readCleanEnv(env: Partial<WorkerEnv>, key: string): string {
   const raw = env[key];
   if (typeof raw !== 'string') return '';
   let trimmed = raw.trim();
@@ -117,11 +117,10 @@ function parseFromHeader(
   if (EMAIL_RE.test(trimmed)) {
     return { name: 'Városligeti Nyitott Műterem', address: trimmed };
   }
-  // Plain display name (e.g. "Városligeti Nyitott Műterem") paired with authenticated Gmail address
   return { name: trimmed.replace(/[\r\n<>]/g, '').trim(), address: smtpUser };
 }
 
-export function resolveEdgeSmtpConfig(env: CloudflarePagesEnv): EdgeSmtpConfig {
+export function resolveEdgeSmtpConfig(env: Partial<WorkerEnv>): EdgeSmtpConfig {
   const configuredRecipient = readCleanEnv(env, 'INQUIRY_TO_EMAIL');
   const recipient =
     configuredRecipient && EMAIL_RE.test(configuredRecipient)
@@ -255,7 +254,7 @@ class SmtpLineSession {
   private buffer = '';
   private readonly timeoutMs: number;
 
-  constructor(socket: EdgeSocketLike, timeoutMs = 12_000) {
+  constructor(socket: EdgeSocketLike, timeoutMs = 15_000) {
     this.socket = socket;
     this.reader = socket.readable.getReader();
     this.writer = socket.writable.getWriter();
@@ -380,17 +379,9 @@ class SmtpLineSession {
   }
 }
 
-async function openDefaultCloudflareSocket(
-  address: { hostname: string; port: number },
-  options: { secureTransport: 'off' | 'on' | 'starttls' }
-): Promise<EdgeSocketLike> {
-  const { connect } = await import('cloudflare:sockets');
-  return connect(address, options);
-}
-
 async function connectAndAuthenticate(
   smtp: NonNullable<EdgeSmtpConfig['smtp']>,
-  connector?: EdgeSocketConnector
+  connector: EdgeSocketConnector
 ): Promise<SmtpLineSession> {
   const secureTransport: 'on' | 'starttls' | 'off' = smtp.secure
     ? 'on'
@@ -398,9 +389,10 @@ async function connectAndAuthenticate(
       ? 'starttls'
       : 'off';
 
-  const socket = connector
-    ? connector({ hostname: smtp.host, port: smtp.port }, { secureTransport })
-    : await openDefaultCloudflareSocket({ hostname: smtp.host, port: smtp.port }, { secureTransport });
+  const socket = connector(
+    { hostname: smtp.host, port: smtp.port },
+    { secureTransport }
+  );
 
   if (socket.opened) {
     await socket.opened;
@@ -517,8 +509,8 @@ function classifyError(err: unknown, secret?: string): {
 }
 
 export async function verifyEdgeSmtp(
-  env: CloudflarePagesEnv,
-  options?: { connector?: EdgeSocketConnector }
+  env: Partial<WorkerEnv>,
+  options: { connector: EdgeSocketConnector }
 ): Promise<EdgeSmtpVerifyResult> {
   const checkedAt = new Date().toISOString();
   const config = resolveEdgeSmtpConfig(env);
@@ -535,7 +527,7 @@ export async function verifyEdgeSmtp(
   }
 
   try {
-    const session = await connectAndAuthenticate(config.smtp, options?.connector);
+    const session = await connectAndAuthenticate(config.smtp, options.connector);
     await session.closeGracefully();
     return {
       ok: true,
@@ -569,8 +561,8 @@ export async function verifyEdgeSmtp(
 
 export async function sendEdgeSmtpEmail(
   inquiry: NormalizedInquiry,
-  env: CloudflarePagesEnv,
-  options?: { connector?: EdgeSocketConnector }
+  env: Partial<WorkerEnv>,
+  options: { connector: EdgeSocketConnector }
 ): Promise<EdgeSmtpSendResult> {
   const config = resolveEdgeSmtpConfig(env);
   if (!config.configured || !config.smtp) {
@@ -599,7 +591,7 @@ export async function sendEdgeSmtpEmail(
 
   let session: SmtpLineSession | null = null;
   try {
-    session = await connectAndAuthenticate(config.smtp, options?.connector);
+    session = await connectAndAuthenticate(config.smtp, options.connector);
     await session.sendCommand(`MAIL FROM:<${config.fromAddress}>`, 'MAIL FROM', [250]);
     await session.sendCommand(`RCPT TO:<${content.to}>`, 'RCPT TO', [250, 251]);
     await session.sendCommand('DATA', 'DATA', [354]);

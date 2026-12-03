@@ -1,4 +1,5 @@
-// Global ambient module declaration for Cloudflare Workers/Pages built-in TCP sockets.
+// Ambient type declaration for Cloudflare Workers native TCP/TLS socket API.
+// Intentionally has no top-level imports/exports so TypeScript treats it as a script-scope ambient file.
 declare module 'cloudflare:sockets' {
   export interface SocketAddress {
     hostname: string;
@@ -10,17 +11,17 @@ declare module 'cloudflare:sockets' {
     allowHalfOpen?: boolean;
   }
 
-  export interface Socket {
+  export interface CloudflareSocket {
     readonly readable: ReadableStream<Uint8Array>;
     readonly writable: WritableStream<Uint8Array>;
     readonly closed: Promise<void>;
-    readonly opened: Promise<Record<string, unknown>>;
+    readonly opened: Promise<{ remoteAddress?: string; localAddress?: string }>;
     close(): Promise<void>;
-    startTls(): Socket;
+    startTls(): CloudflareSocket;
   }
 
   export function connect(
     address: string | SocketAddress,
     options?: SocketOptions
-  ): Socket;
+  ): CloudflareSocket;
 }
