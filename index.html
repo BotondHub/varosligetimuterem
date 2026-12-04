@@ -9,6 +9,42 @@
       gtag('js', new Date());
       gtag('config', 'AW-954747343');
     </script>
+    <script>
+      function gtag_report_conversion(url) {
+        var navigated = false;
+        var fallbackTimer = null;
+        var callback = function () {
+          if (navigated) return;
+          navigated = true;
+          if (fallbackTimer !== null) {
+            clearTimeout(fallbackTimer);
+            fallbackTimer = null;
+          }
+          if (typeof(url) != 'undefined') {
+            window.location = url;
+          }
+        };
+
+        fallbackTimer = setTimeout(callback, 500);
+
+        if (typeof gtag === 'function') {
+          try {
+            gtag('event', 'conversion', {
+              'send_to': 'AW-954747343/Gn2sCLOijMUdEM-ToccD',
+              'value': 1.0,
+              'currency': 'HUF',
+              'event_callback': callback
+            });
+          } catch (_err) {
+            callback();
+          }
+        } else {
+          callback();
+        }
+
+        return false;
+      }
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Főoldal - Városligeti Nyitott Műterem</title>

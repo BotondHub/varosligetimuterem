@@ -1,19 +1,38 @@
-export const GOOGLE_ADS_PHONE_SEND_TO = 'AW-954747343/Gn2sCLOijMUdEM-ToccD';
+export const PHONE_CONVERSION_SEND_TO = 'AW-954747343/Gn2sCLOijMUdEM-ToccD';
+export const PHONE_CONVERSION_VALUE = 1.0;
+export const PHONE_CONVERSION_CURRENCY = 'HUF';
+export const PHONE_CONVERSION_FALLBACK_TIMEOUT_MS = 500;
+export const PHONE_CONVERSION_DEDUPE_WINDOW_MS = 600;
 
-const DEFAULT_DEDUPE_WINDOW_MS = 1000;
-
-interface AnchorLike {
-  getAttribute(name: string): string | null;
+export interface PhoneConversionWindow {
+  gtag_report_conversion?: (url?: string) => boolean | void;
+  gtag?: (
+    command: 'event',
+    action: 'conversion',
+    params: {
+      send_to: string;
+      value: number;
+      currency: string;
+      event_callback: () => void;
+    }
+  ) => void;
+  location: { href: string } | Location;
+  setTimeout: typeof globalThis.setTimeout;
+  clearTimeout: typeof globalThis.clearTimeout;
 }
 
-interface ClosestCapableTarget {
+export interface ClickTargetLike {
   closest?: (selector: string) => AnchorLike | null;
-  parentElement?: ClosestCapableTarget | null;
+  parentElement?: ClickTargetLike | null;
+}
+
+export interface AnchorLike {
+  getAttribute: (name: string) => string | null;
 }
 
 export interface ClickEventLike {
-  target: unknown;
-  defaultPrevented: boolean;
+  target: EventTarget | ClickTargetLike | null;
+  defaultPrevented?: boolean;
   button?: number;
   metaKey?: boolean;
   ctrlKey?: boolean;
@@ -22,46 +41,143 @@ export interface ClickEventLike {
   preventDefault: () => void;
 }
 
-export interface TelClickHandlerOptions {
-  reportConversion?: (url: string) => unknown;
-  navigateFallback?: (url: string) => void;
+export interface PhoneConversionOptions {
+  win?: PhoneConversionWindow;
   now?: () => number;
   dedupeWindowMs?: number;
+  fallbackTimeoutMs?: number;
+  navigate?: (url: string) => void;
 }
 
-export function extractTelHref(target: unknown): string | null {
-  if (!target || typeof target !== 'object') return null;
+interface TrackerState {
+  processedEvents: WeakSet<object>;
+  lastHref: string | null;
+  lastTimestamp: number;
+}
 
-  let current: ClosestCapableTarget | null = target as ClosestCapableTarget;
-  if (typeof current.closest !== 'function') {
-    current = current.parentElement ?? null;
+const installedDocuments = new WeakSet<Document>();
+
+export function extractTelHrefFromTarget(
+  target: EventTarget | ClickTargetLike | null
+): string | null {
+  if (!target || typeof target !== 'object') {
+    return null;
   }
-  if (!current || typeof current.closest !== 'function') return null;
 
-  const anchor = current.closest('a[href]');
-  if (!anchor || typeof anchor.getAttribute !== 'function') return null;
+  let element: ClickTargetLike | null = target as ClickTargetLike;
+  if (typeof element.closest !== 'function') {
+    element = element.parentElement ?? null;
+  }
+  if (!element || typeof element.closest !== 'function') {
+    return null;
+  }
+
+  const anchor = element.closest('a[href]');
+  if (!anchor || typeof anchor.getAttribute !== 'function') {
+    return null;
+  }
 
   const rawHref = anchor.getAttribute('href');
-  if (!rawHref) return null;
+  if (!rawHref) {
+    return null;
+  }
 
   const trimmed = rawHref.trim();
-  if (!trimmed.toLowerCase().startsWith('tel:')) return null;
+  if (!/^tel:/i.test(trimmed)) {
+    return null;
+  }
+
+  const numberPart = trimmed.slice(4).trim();
+  if (!numberPart) {
+    return null;
+  }
 
   return trimmed;
 }
 
-export function createTelClickHandler(
-  options: TelClickHandlerOptions = {}
+export function reportPhoneConversion(
+  url: string,
+  options: PhoneConversionOptions = {}
+): boolean {
+  const win =
+    options.win ??
+    (typeof window !== 'undefined'
+      ? (window as unknown as PhoneConversionWindow)
+      : undefined);
+
+  const navigate =
+    options.navigate ??
+    ((targetUrl: string) => {
+      if (win && win.location) {
+        win.location.href = targetUrl;
+      }
+    });
+
+  if (win && typeof win.gtag_report_conversion === 'function') {
+    try {
+      win.gtag_report_conversion(url);
+      return true;
+    } catch {
+      navigate(url);
+      return false;
+    }
+  }
+
+  let navigated = false;
+  let fallbackTimer: ReturnType<typeof globalThis.setTimeout> | null = null;
+  const setTimer = win?.setTimeout ?? globalThis.setTimeout;
+  const clearTimer = win?.clearTimeout ?? globalThis.clearTimeout;
+  const fallbackTimeoutMs =
+    options.fallbackTimeoutMs ?? PHONE_CONVERSION_FALLBACK_TIMEOUT_MS;
+
+  const callback = () => {
+    if (navigated) return;
+    navigated = true;
+    if (fallbackTimer !== null) {
+      clearTimer(fallbackTimer);
+      fallbackTimer = null;
+    }
+    navigate(url);
+  };
+
+  if (win && typeof win.gtag === 'function') {
+    fallbackTimer = setTimer(callback, fallbackTimeoutMs);
+    try {
+      win.gtag('event', 'conversion', {
+        send_to: PHONE_CONVERSION_SEND_TO,
+        value: PHONE_CONVERSION_VALUE,
+        currency: PHONE_CONVERSION_CURRENCY,
+        event_callback: callback,
+      });
+      return true;
+    } catch {
+      callback();
+      return false;
+    }
+  }
+
+  callback();
+  return false;
+}
+
+export function createDelegatedPhoneClickHandler(
+  options: PhoneConversionOptions = {}
 ): (event: ClickEventLike) => boolean {
-  const handledEvents = new WeakSet<object>();
-  const lastClickByHref = new Map<string, number>();
-  const getNow = options.now ?? (() => Date.now());
-  const dedupeWindowMs = options.dedupeWindowMs ?? DEFAULT_DEDUPE_WINDOW_MS;
+  const state: TrackerState = {
+    processedEvents: new WeakSet<object>(),
+    lastHref: null,
+    lastTimestamp: -Infinity,
+  };
+
+  const now = options.now ?? (() => Date.now());
+  const dedupeWindowMs =
+    options.dedupeWindowMs ?? PHONE_CONVERSION_DEDUPE_WINDOW_MS;
 
   return (event: ClickEventLike): boolean => {
-    if (!event || typeof event !== 'object') return false;
-    if (handledEvents.has(event)) return false;
-    if (event.defaultPrevented) return false;
+    if (!event || event.defaultPrevented) {
+      return false;
+    }
+
     if (
       (typeof event.button === 'number' && event.button !== 0) ||
       event.metaKey ||
@@ -72,69 +188,55 @@ export function createTelClickHandler(
       return false;
     }
 
-    const telHref = extractTelHref(event.target);
-    if (!telHref) return false;
+    const href = extractTelHrefFromTarget(event.target);
+    if (!href) {
+      return false;
+    }
 
-    handledEvents.add(event);
+    if (state.processedEvents.has(event)) {
+      return false;
+    }
+    state.processedEvents.add(event);
 
-    const normalizedKey = telHref.toLowerCase();
-    const now = getNow();
-    const lastTimestamp = lastClickByHref.get(normalizedKey);
-    if (typeof lastTimestamp === 'number' && now - lastTimestamp < dedupeWindowMs) {
-      // Suppress duplicate conversion firing on rapid double-taps, while letting the call proceed if needed.
+    const timestamp = now();
+    const normalizedHref = href.toLowerCase();
+    if (
+      state.lastHref === normalizedHref &&
+      timestamp - state.lastTimestamp < dedupeWindowMs
+    ) {
       event.preventDefault();
       return false;
     }
-    lastClickByHref.set(normalizedKey, now);
+
+    state.lastHref = normalizedHref;
+    state.lastTimestamp = timestamp;
 
     event.preventDefault();
-
-    const win =
-      typeof window !== 'undefined'
-        ? (window as unknown as {
-            gtag_report_conversion?: (url?: string) => boolean;
-          })
-        : undefined;
-
-    const reporter = options.reportConversion ?? win?.gtag_report_conversion;
-    if (typeof reporter === 'function') {
-      reporter(telHref);
-      return true;
-    }
-
-    const fallback =
-      options.navigateFallback ??
-      ((url: string) => {
-        if (typeof window !== 'undefined') {
-          window.location.href = url;
-        }
-      });
-    fallback(telHref);
+    reportPhoneConversion(href, options);
     return true;
   };
 }
 
-let installedCleanup: (() => void) | null = null;
-
-export function installGlobalPhoneConversionTracking(): () => void {
-  if (typeof document === 'undefined') {
+export function installGlobalPhoneConversionTracking(
+  doc: Document | undefined = typeof document !== 'undefined'
+    ? document
+    : undefined,
+  options: PhoneConversionOptions = {}
+): () => void {
+  if (!doc || installedDocuments.has(doc)) {
     return () => {};
   }
-  if (installedCleanup) {
-    return installedCleanup;
-  }
 
-  const handler = createTelClickHandler();
+  installedDocuments.add(doc);
+  const handler = createDelegatedPhoneClickHandler(options);
   const listener = (event: MouseEvent) => {
     handler(event);
   };
 
-  document.addEventListener('click', listener, false);
+  doc.addEventListener('click', listener);
 
-  installedCleanup = () => {
-    document.removeEventListener('click', listener, false);
-    installedCleanup = null;
+  return () => {
+    doc.removeEventListener('click', listener);
+    installedDocuments.delete(doc);
   };
-
-  return installedCleanup;
 }
