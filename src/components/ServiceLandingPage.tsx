@@ -203,10 +203,6 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
 
           <div className="relative z-10 w-full max-w-[1290px] mx-auto">
             <div className="max-w-[880px] text-white space-y-5">
-              <p className="inline-block bg-[#1283c0]/90 border border-white/25 font-heading font-medium text-[14px] md:text-[15px] uppercase tracking-wide px-3.5 py-1.5 m-0">
-                {page.badgeText}
-              </p>
-
               {(() => {
                 const isJobbAgyfeltekesSplitHero =
                   page.path === '/jobb-agyfeltekes-rajztanfolyam-felnotteknek/' ||
@@ -235,21 +231,37 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
                   );
                 }
 
+                const heroSubtitleParagraphs = page.heroSubtitle.split('\n\n');
+                const isMultiParagraphHero = heroSubtitleParagraphs.length > 1;
+
                 return (
                   <>
                     <h1
                       className={`font-heading font-bold ${
-                        page.unifiedContent
-                          ? 'text-[28px] sm:text-[36px] lg:text-[42px]'
+                        page.unifiedContent || isMultiParagraphHero
+                          ? 'text-[28px] sm:text-[36px] lg:text-[44px]'
                           : 'text-[34px] sm:text-[44px] lg:text-[54px]'
                       } leading-[1.15] text-white hero-text-shadow m-0`}
                     >
                       {resolved.headline}
                     </h1>
 
-                    <p className="font-serif-body text-[20px] md:text-[23px] leading-[1.45] text-white/95 max-w-[780px] hero-text-shadow">
-                      {page.heroSubtitle}
-                    </p>
+                    {isMultiParagraphHero ? (
+                      <div className="bg-[#083047]/60 backdrop-blur-[2px] border-l-4 border-[#6ee7f5] p-5 sm:p-6 max-w-[840px] space-y-3.5 shadow-[0_12px_28px_-10px_rgba(0,0,0,0.45)]">
+                        {heroSubtitleParagraphs.map((paragraph, idx) => (
+                          <p
+                            key={idx}
+                            className="font-serif-body text-[18px] sm:text-[19px] md:text-[20px] leading-[1.6] text-white/95 hero-text-shadow m-0"
+                          >
+                            {paragraph}
+                          </p>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="font-serif-body text-[20px] md:text-[23px] leading-[1.45] text-white/95 max-w-[780px] hero-text-shadow">
+                        {page.heroSubtitle}
+                      </p>
+                    )}
                   </>
                 );
               })()}
@@ -443,6 +455,18 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
                 ))}
               </ul>
             </div>
+
+            {page.scheduleNote && (
+              <div className="bg-[#f7fafc] border border-[#1283c0]/25 border-l-4 border-l-[#0ea5b8] p-5 md:p-6 space-y-2">
+                <h3 className="font-heading font-bold text-[19px] uppercase text-[#1283c0] m-0 flex items-center gap-2">
+                  <Clock className="w-5 h-5 text-[#0ea5b8] shrink-0" aria-hidden="true" />
+                  <span>Időpontok</span>
+                </h3>
+                <p className="font-serif-body text-[19px] leading-[1.5] text-[#2d3748] m-0">
+                  <strong>{page.scheduleNote}</strong>
+                </p>
+              </div>
+            )}
 
             {page.transparencyNote && (
               <div className="bg-[#f6f5f0] border-l-4 border-[#1283c0] p-5 flex items-start gap-3">

@@ -25,6 +25,8 @@ const PATH_ALIASES: Record<string, string> = {
   '/rajzoktatas-budapest/': '/rajziskola/',
   '/covid/': '/',
   '/en/covid-2/': '/en/home-2/',
+  '/szolgaltatasok/': '/foglalkozasok/',
+  '/bemutatkozas/szolgaltatasok/': '/foglalkozasok/',
 };
 
 const HU_TO_EN_MAP: Record<string, string> = {

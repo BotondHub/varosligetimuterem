@@ -340,6 +340,25 @@ async function startServer() {
     }
   });
 
+  // Permanent 301 redirect from legacy Szolgáltatások URLs to /foglalkozasok/
+  app.use(
+    [
+      '/szolgaltatasok',
+      '/szolgaltatasok/',
+      '/bemutatkozas/szolgaltatasok',
+      '/bemutatkozas/szolgaltatasok/',
+    ],
+    (req, res, next) => {
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        next();
+        return;
+      }
+      const queryIndex = req.originalUrl.indexOf('?');
+      const querySuffix = queryIndex !== -1 ? req.originalUrl.slice(queryIndex) : '';
+      res.redirect(301, `/foglalkozasok/${querySuffix}`);
+    }
+  );
+
   // Keep /koszonom normally accessible while marking it noindex
   app.use(['/koszonom', '/koszonom/'], (req, res, next) => {
     if (req.method === 'GET' || req.method === 'HEAD') {

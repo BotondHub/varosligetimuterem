@@ -23,10 +23,13 @@ import { setRobotsNoIndex, updateDocumentSeo } from './utils/analytics';
 
 const siteData = rawSiteData as SiteData;
 
+const SITE_ORIGIN = 'https://varosligetimuterem.hu';
 const DEFAULT_HU_META_DESC =
   'Várunk mindenkit 1-100 éves korig Varga Zsófia műtermébe, ahol folyamatos személyre szóló segítség, útmutatás mellett lehet rajzolni és festeni.';
 const DEFAULT_EN_META_DESC =
   'We welcome everyone aged 1-100 to Zsófia Varga studio in Budapest, with personal guidance in drawing and painting.';
+const FOGLALKOZASOK_META_DESC =
+  'Rajz- és festőfoglalkozások gyerekeknek és felnőtteknek a Városligeti Nyitott Műteremben: tanfolyamok, workshopok, művészetterápia és egyéni útmutatás.';
 
 export default function App() {
   const [currentPath, setCurrentPath] = useState<string>(() =>
@@ -82,6 +85,8 @@ export default function App() {
   const matchedPage = siteData.pages.find((p) => p.path === currentPath);
   const matchedPost = siteData.posts.find((p) => p.path === currentPath);
 
+  const isFoglalkozasok = currentPath === '/foglalkozasok/';
+
   const pageTitle = isHome
     ? lang === 'en'
       ? 'Home'
@@ -90,8 +95,8 @@ export default function App() {
       ? 'Köszönjük az érdeklődésed!'
       : matchedPage?.title ||
         matchedPost?.title ||
-        (currentPath === '/bemutatkozas/szolgaltatasok/'
-          ? 'Szolgáltatások'
+        (isFoglalkozasok
+          ? 'Foglalkozások'
           : currentPath === '/alkotasok/'
             ? 'Alkotások'
             : 'Oldal');
@@ -99,20 +104,33 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = lang === 'en' ? 'en-GB' : 'hu-HU';
     setRobotsNoIndex(isThankYou);
+    const canonicalUrl = `${SITE_ORIGIN}${currentPath}`;
     if (matchedLanding) {
-      updateDocumentSeo(matchedLanding.seoTitle, matchedLanding.metaDescription);
+      updateDocumentSeo(
+        matchedLanding.seoTitle,
+        matchedLanding.metaDescription,
+        canonicalUrl
+      );
     } else if (isThankYou) {
       updateDocumentSeo(
         `Köszönjük az érdeklődésed! - ${siteBrand}`,
-        'Üzeneted sikeresen megérkezett hozzánk. Hamarosan jelentkezünk a megadott elérhetőségeiden.'
+        'Üzeneted sikeresen megérkezett hozzánk. Hamarosan jelentkezünk a megadott elérhetőségeiden.',
+        canonicalUrl
+      );
+    } else if (isFoglalkozasok) {
+      updateDocumentSeo(
+        `Foglalkozások - ${siteBrand}`,
+        FOGLALKOZASOK_META_DESC,
+        canonicalUrl
       );
     } else {
       updateDocumentSeo(
         `${pageTitle} - ${siteBrand}`,
-        lang === 'en' ? DEFAULT_EN_META_DESC : DEFAULT_HU_META_DESC
+        lang === 'en' ? DEFAULT_EN_META_DESC : DEFAULT_HU_META_DESC,
+        canonicalUrl
       );
     }
-  }, [lang, pageTitle, siteBrand, matchedLanding, isThankYou]);
+  }, [lang, pageTitle, siteBrand, matchedLanding, isThankYou, isFoglalkozasok, currentPath]);
 
   // Home carousel posts: HU shows 6 Bemutatkozás posts; EN shows first 6 Arts posts with verified images
   const homeCarouselPosts =
@@ -193,16 +211,16 @@ export default function App() {
       );
     }
 
-    // Services page (/bemutatkozas/szolgaltatasok/)
-    if (currentPath === '/bemutatkozas/szolgaltatasok/') {
+    // Classes / Services overview page (/foglalkozasok/)
+    if (isFoglalkozasok) {
       return (
         <>
           <PageHero
-            title="Szolgáltatások"
+            title="Foglalkozások"
             heroBg="/wp-content/uploads/2024/01/main-bgr-1.jpg"
             overlayClassName="bg-gradient-to-b from-[#082d44]/40 via-[#0a3652]/35 to-[#082d44]/50"
             bgPositionClassName="bg-[position:58%_50%] md:bg-center"
-            breadcrumbs={getBreadcrumbs(currentPath, 'Szolgáltatások', lang)}
+            breadcrumbs={getBreadcrumbs(currentPath, 'Foglalkozások', lang)}
             onNavigate={navigate}
           />
           <ServicesPage onNavigate={navigate} />

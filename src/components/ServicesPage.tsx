@@ -41,7 +41,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
     <main id="main" className="w-full max-w-[1290px] mx-auto px-6 py-10 md:py-16">
       <article className="bg-white p-6 md:p-10 shadow-[0_15px_15px_-10px_rgba(0,0,0,0.05)]">
         <h2 className="font-heading font-bold text-[28px] md:text-[34px] leading-[1.2] uppercase text-[#1283c0] pb-4 mb-8 border-b-2 border-[#0ea5b8]/30">
-          SZOLGÁLTATÁSOK
+          FOGLALKOZÁSOK
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6">

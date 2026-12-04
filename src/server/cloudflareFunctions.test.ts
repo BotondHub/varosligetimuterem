@@ -363,6 +363,8 @@ test('wrangler.jsonc and worker/ modules are properly configured with zero hardc
   assert.equal(cfg.assets.binding, 'ASSETS');
   assert.equal(cfg.assets.not_found_handling, 'single-page-application');
   assert.ok(cfg.assets.run_worker_first.includes('/api/*'));
+  assert.ok(cfg.assets.run_worker_first.includes('/szolgaltatasok/'));
+  assert.ok(cfg.assets.run_worker_first.includes('/bemutatkozas/szolgaltatasok/'));
   assert.equal('SMTP_PASS' in cfg.vars, false, 'SMTP_PASS must never be in wrangler.jsonc');
 
   const workerFiles = [
@@ -380,6 +382,43 @@ test('wrangler.jsonc and worker/ modules are properly configured with zero hardc
     assert.equal(/THANK_YOU_SECRET/.test(src), false, `Found THANK_YOU_SECRET in ${rel}`);
     assert.equal(/process\.env/.test(src), false, `Found process.env in ${rel}`);
   }
+});
+
+test('Cloudflare Worker 301-redirects legacy /szolgaltatasok/ URLs to /foglalkozasok/ and sitemap.xml lists /foglalkozasok/', async () => {
+  const { env, assetRequests } = makeMockAssetsEnv();
+  const connector = createNodeTcpConnector();
+
+  for (const oldPath of [
+    '/szolgaltatasok',
+    '/szolgaltatasok/',
+    '/bemutatkozas/szolgaltatasok',
+    '/bemutatkozas/szolgaltatasok/',
+  ]) {
+    const res = await handleWorkerRequest(
+      new Request(`https://varosligetimuterem.hu${oldPath}?utm_source=test`),
+      env,
+      { connector }
+    );
+    assert.equal(res.status, 301, `Expected 301 for ${oldPath}`);
+    assert.equal(
+      res.headers.get('location'),
+      'https://varosligetimuterem.hu/foglalkozasok/?utm_source=test'
+    );
+  }
+
+  const newRes = await handleWorkerRequest(
+    new Request('https://varosligetimuterem.hu/foglalkozasok/'),
+    env,
+    { connector }
+  );
+  assert.equal(newRes.status, 200);
+  assert.ok(assetRequests.includes('https://varosligetimuterem.hu/foglalkozasok/'));
+
+  const sitemap = fs.readFileSync(path.join(process.cwd(), 'public/sitemap.xml'), 'utf8');
+  assert.ok(sitemap.includes('<loc>https://varosligetimuterem.hu/foglalkozasok/</loc>'));
+  assert.equal(sitemap.includes('/szolgaltatasok/'), false);
+  assert.equal(sitemap.includes('/koszonom/'), false);
+  assert.equal(sitemap.includes('/covid/'), false);
 });
 
 test('ThankYouPage includes exact Hungarian copy, home CTA, and no token gate', () => {

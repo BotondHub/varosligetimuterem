@@ -36,6 +36,7 @@ export interface LandingPageData {
   introLead: string;
   details: ServiceDetailBlock;
   teacherApproach?: string;
+  scheduleNote?: string;
   transparencyNote?: string;
   trustGallery: TrustGalleryItem[];
   testimonialIndices: number[];
@@ -94,6 +95,64 @@ const UNIFIED_DETAILS: ServiceDetailBlock = {
 
 const JOBB_AGYFELTEKES_HERO_SUBTITLE = 'Hogy ne csak másolni tanulj meg.';
 
+function formatWorkshopStudioHeroHeadline(serviceName: string): string {
+  const lower = serviceName.charAt(0).toLowerCase() + serviceName.slice(1);
+  return `Több mint ${lower}: kreatív találkozóhely a Városliget mellett, ahol gyerekek és felnőttek, hasonló érdeklődésű emberek között, felszabadultan alkothatsz.`;
+}
+
+const WORKSHOP_STUDIO_HERO_SUBTITLE =
+  'Akár teljesen az alapoktól indulsz, akár évek után vennél újra ceruzát a kezedbe, személyre szabottan segítünk a fejlődésben.';
+
+const WORKSHOP_STUDIO_HOW_IT_WORKS_HEADING = 'Hogyan működik?';
+
+const WORKSHOP_STUDIO_HOW_IT_WORKS_BODY = [
+  'Nálunk nem mindenki ugyanazt a csendéletet másolja. Ehelyett egy közös nyelv és gondolkodásmód kialakítása a cél, miközben mindenki a saját maga által választott témájú és technikájú képen dolgozik.',
+  'Egyszerre rajzolnak az újonnan érkezők, és festenek a már régebb óta alkotók. Felnőttek és gyerekek egyaránt jelen vannak a műteremben, így egymástól is lehet tanulni.',
+  'Lehet alkalmanként vagy heti rendszerességgel dolgozni a műteremben. Mindenkit megvár a készülő képe, bármikor szeretné folytatni.',
+  'A folyamatos bátorítást és szakmai segítséget Varga Zsófia adja, aki maga is szívesen fogadja mások hozzászólását az éppen készülő festményéhez.',
+].join('\n\n');
+
+const WORKSHOP_STUDIO_DETAILS: ServiceDetailBlock = {
+  whatWeOffer: [
+    'Egyéniségednek és vágyaidnak megfelelően foglalkozhatsz rajzolással, festészettel vagy bármely színes technikával.',
+    'Nálunk a festészet és a rajz nem különül el: mindkettő segíti a másikban való fejlődést. Akár egyszerre több képet is készíthetsz, rajzolhatsz és festhetsz – minden csak kedv kérdése.',
+    'Lehetőség van célirányosan, gyorsabban és arányosan megtanulni rajzolni, de ez nem kötelező. Sokan több év festés után fognak bele a rajztanulásba.',
+    'A helyszínen választhatsz fotókat inspirációként, vagy csendéletet is beállíthatsz. Minden elképzelést és vágyat igyekszünk megvalósítani.',
+  ].join('\n\n'),
+  whatYouGet: [
+    'A térábrázolást és a mélység érzékeltetését mindenképpen elsajátíthatod, akár tájkép, akár bármilyen általad választott téma feldolgozása során, képről képre haladva.',
+    'Sokan a komponálásban, a saját színek és anyagok használatának felfedezésében lelik örömüket. Ők lassabban, saját tempójukban, szinte észrevétlenül tanulják meg a klasszikus, arányos rajzolást.',
+    'De akár néhány alkalom alatt is eljuthatsz a perspektivikus ábrázolástól és az arányok pontos mérésétől a szerkezetes rajzolásig.',
+  ].join('\n\n'),
+  whyChooseThis: [
+    '2002 óta sokan már 5, 10 vagy akár 20 éve látogatják a műtermet. Az alkotás életük részévé vált.',
+    'Eközben hétről hétre új érdeklődők érkeznek. Mindegy, hogy egyszeri alkalommal vagy rendszeresen veszel részt a foglalkozásokon: a műteremben az alkotás örömét és a teljes kikapcsolódás lehetőségét élheted meg.',
+  ].join('\n\n'),
+  benefitsLead:
+    'Mindenki a saját szintjéről indul, és a saját tempójában fejlődik.',
+  benefits: [
+    'Valódi műtermi hangulat Budapest XIV. kerületében, a Városliget mellett.',
+    'Személyre szabott szakmai segítség és folyamatos bátorítás.',
+    'Szabad témaválasztás és többféle alkotótechnika kipróbálása.',
+    'Felnőttek és gyerekek számára is nyitott, inspiráló alkotói közeg.',
+    'Lehetőség egyszeri alkalomra és rendszeres műtermi munkára is.',
+  ],
+};
+
+const WORKSHOP_STUDIO_SCHEDULE_NOTE =
+  'Rugalmas érkezés csütörtökön, pénteken és szombaton, 14:00 és 21:00 között.';
+
+function formatChildrenHeroHeadline(serviceName: string): string {
+  const lower = serviceName.charAt(0).toLowerCase() + serviceName.slice(1);
+  return `Több mint ${lower}:`;
+}
+
+const CHILDREN_HERO_INTRO_TEXT = [
+  'A mai világban napról napra fontosabbá válik hogy a gyerekek megőrizzék a bennük rejlő kreatívitást. Ebben a műteremben minden igyekezettel tartjuk ezt szem előtt. Önálló feladat választással kezdődik a legnagyobb szabadságot megadva az anyag használatban. A gyerekek fantáziájára bízunk mindent de a képkészítés folyamatában lépésről lépésre végigkísérjük.',
+  'Először önbizalmat adunk. Lassanként helyzettől függően érjük el hogy meghaladják önmagukat hogy megérkezzenek a "jól megérdemelt munka eredménye" érzéshez. MIvel a műteremben együtt rajzol, fest a legkülönbözőbb korosztály így a gyerekek láthatják ahogy festmények akár hetek, hónapok során készülnek el. Így fejlődik kitartásuk, koncenrációjuk.',
+  'Itt a gyerekeket egyenrangú partnerként  kezeljük: ők ugyanúgy részesévé válnak a műterem életének, ugyanúgy elfogadjuk véleményüket, hozzászólásaikat. Azon vagyunk hogy folyamatos fejlődést éljenek meg mindenféle diktátum nélkül. Kizárólag saját örömükre. A műterembe sok gimnazista, egyetemista jár akik 7-8-9 évesen kezdték - ma már olajfestményeket készítenek.',
+].join('\n\n');
+
 const JOBB_AGYFELTEKES_INTRO_HEADING = 'Mit kapsz nálunk?';
 
 const JOBB_AGYFELTEKES_INTRO_LEAD = [
@@ -140,10 +199,9 @@ export const LANDING_PAGES: LandingPageData[] = [
     metaDescription:
       'Kötetlen, támogató rajzszakkör gyerekeknek Budapest XIV. kerületében, az Abonyi utca 8-ban. Kis- és nagyiskolásoknak személyre szabott figyelemmel 2002 óta.',
     badgeText: 'Gyerekeknek és szülőknek • Budapest XIV. Abonyi u. 8.',
-    heroHeadline: 'Rajzszakkör gyerekeknek, ahol öröm és szabadság az alkotás',
-    heroHeadlineB: 'Rajzszakkör gyerekeknek személyes útmutatással a Városligetnél',
-    heroSubtitle:
-      'Iskolai kötöttségek és osztályzás nélkül várjuk a rajzolni vágyó kis- és nagyiskolásokat Varga Zsófia festőművész-rajztanár műtermében.',
+    heroHeadline: formatChildrenHeroHeadline('Rajzszakkör gyerekeknek'),
+    heroHeadlineB: formatChildrenHeroHeadline('Rajzszakkör gyerekeknek'),
+    heroSubtitle: CHILDREN_HERO_INTRO_TEXT,
     heroImage: '/wp-content/uploads/2024/01/1920w_1080h_7-1.jpg',
     sectionImage: '/wp-content/uploads/2024/01/1137.jpg',
     ctaLabel: 'ÉRDEKEL A FOGLALKOZÁS',
@@ -198,10 +256,9 @@ export const LANDING_PAGES: LandingPageData[] = [
     metaDescription:
       'Elfogadó, biztonságos alkotói tér gyerekeknek Budapest XIV. kerületében. Oldott hangulatú rajzolás és festés szigorú elvárások nélkül, Varga Zsófiával.',
     badgeText: 'Gyerekeknek elfogadó közegben • Abonyi utca 8.',
-    heroHeadline: 'Művészetterápia gyerekeknek: biztonságos alkotói tér elvárások nélkül',
-    heroHeadlineB: 'Felszabadult alkotás és belső egyensúly gyerekeknek a műteremben',
-    heroSubtitle:
-      'Ahol a gyerekek teljesítményszorongás nélkül fejezhetik ki érzéseiket színekkel és formákkal, értő és türelmes pedagógusi támogatás mellett.',
+    heroHeadline: formatChildrenHeroHeadline('Művészetterápia gyerekeknek'),
+    heroHeadlineB: formatChildrenHeroHeadline('Művészetterápia gyerekeknek'),
+    heroSubtitle: CHILDREN_HERO_INTRO_TEXT,
     heroImage: '/wp-content/uploads/2024/01/1920w_1080h_10.jpg',
     sectionImage: '/wp-content/uploads/2024/01/1141.jpg',
     ctaLabel: 'ÉRDEKEL A FOGLALKOZÁS',
@@ -373,10 +430,9 @@ export const LANDING_PAGES: LandingPageData[] = [
     metaDescription:
       'Kreatív megfigyelő rajzolás és felszabadult látásmód gyerekeknek Budapest XIV. kerületében. Szorongásmentes tanulás Varga Zsófia műtermében.',
     badgeText: 'Gyerekeknek • Kreatív megfigyelés Budapest XIV.',
-    heroHeadline: 'Jobb agyféltekés rajztanfolyam gyerekeknek: önbizalom és látásfejlesztés',
-    heroHeadlineB: 'Kreatív megfigyelés és biztos rajzi alapok gyerekeknek elvárások nélkül',
-    heroSubtitle:
-      'Segítünk a gyerekeknek megszabadulni a „nem tudok szépen rajzolni” érzéstől, és megtapasztalni, mennyire izgalmas saját szemmel felfedezni a formákat.',
+    heroHeadline: formatChildrenHeroHeadline('Jobb agyféltekés rajztanfolyam gyerekeknek'),
+    heroHeadlineB: formatChildrenHeroHeadline('Jobb agyféltekés rajztanfolyam gyerekeknek'),
+    heroSubtitle: CHILDREN_HERO_INTRO_TEXT,
     heroImage: '/wp-content/uploads/2024/01/1920w_1080h_7-1.jpg',
     sectionImage: '/wp-content/uploads/2024/01/1175.jpg',
     ctaLabel: 'ÉRDEKEL A FOGLALKOZÁS',
@@ -544,36 +600,22 @@ export const LANDING_PAGES: LandingPageData[] = [
   {
     serviceName: 'Festő workshop',
     path: '/festo-workshop/',
+    unifiedContent: true,
     seoTitle: 'Festő workshop Budapest XIV. – Szabad alkotás műteremben',
     metaDescription:
       'Kötetlen festő workshop Budapesten, az Abonyi utca 8-ban. Próbáld ki a színeket és festőeszközöket előképzettség nélkül, személyes szakmai segítséggel.',
     badgeText: 'Színes technikák • Eszközök a helyszínen',
-    heroHeadline: 'Festő workshop, ahol nem sablonokat másolsz, hanem saját képet alkotsz',
-    heroHeadlineB: 'Felszabadult festő workshop a Városliget mellett, egyéni útmutatással',
-    heroSubtitle:
-      'Szeretnéd kipróbálni a festést egy valódi műteremben anélkül, hogy drága készletet vásárolnál otthonra? Nálunk ecsetek, színek és szakmai segítség vár.',
+    heroHeadline: formatWorkshopStudioHeroHeadline('Festő workshop'),
+    heroHeadlineB: formatWorkshopStudioHeroHeadline('Festő workshop'),
+    heroSubtitle: WORKSHOP_STUDIO_HERO_SUBTITLE,
     heroImage: '/wp-content/uploads/2024/01/main-bgr-2.jpg',
     sectionImage: '/wp-content/uploads/2024/01/1111.webp',
     ctaLabel: 'ÉRDEKEL A FOGLALKOZÁS',
     ctaLabelB: 'SZERETNÉK JELENTKEZNI',
-    introHeading: 'Miben különleges a nyitott műtermi festő workshop?',
-    introLead:
-      'Ahelyett, hogy mindenki ugyanazt a képet másolná le két óra alatt, nálunk te választod meg a témát, és szakmai támogatással valósítod meg a saját elképzelésedet.',
-    details: {
-      whatWeOffer:
-        'Rugalmasan látogatható, egyéni figyelemre épülő festő workshop, ahol az anyagismerettől a színkeverésen át a kész festményig segítjük a folyamatot.',
-      whoIsItFor:
-        'Teljesen kezdő felnőtteknek és fiataloknak, akik élményszerű délutáni-esti festésre vágynak, valamint haladóknak, akik szívesen alkotnak közösségben.',
-      whatYouGet:
-        'Helyben rendelkezésre álló festészeti anyagok és ecsetek (használatuk 1 000–2 000 Ft/alkalom), kávé-tea, zene és Varga Zsófia közvetlen iránymutatása.',
-      whyChooseThis:
-        'Akár egyetlen alkalomra (10 000 Ft) jössz kikapcsolódni, akár több délutánon át dolgozol egy vásznon, végig a saját tempódban haladhatsz.',
-      benefits: [
-        'Többféle festészeti technika kipróbálása egy helyen.',
-        'Valódi színkeverési és kompozíciós tanácsok másolás helyett.',
-        'Rugalmas érkezés csütörtök, péntek és szombat 14:00–21:00 között.',
-      ],
-    },
+    introHeading: WORKSHOP_STUDIO_HOW_IT_WORKS_HEADING,
+    introLead: WORKSHOP_STUDIO_HOW_IT_WORKS_BODY,
+    details: WORKSHOP_STUDIO_DETAILS,
+    scheduleNote: WORKSHOP_STUDIO_SCHEDULE_NOTE,
     transparencyNote:
       'Működési tudnivaló: a festő workshop nem fix időpontú tömegrendezvényként, hanem a nyitott műterem csütörtök–szombati (14:00–21:00) rendjében érhető el egyéni tempóban. Kisebb baráti társaság vagy csapat számára kérj egyedi egyeztetést az űrlapon!',
     trustGallery: [
@@ -623,10 +665,9 @@ export const LANDING_PAGES: LandingPageData[] = [
     metaDescription:
       'Örömteli rajztanfolyam gyerekeknek a Városligetnél: kis- és nagyiskolásoknak kötelező sablonok nélkül, minden eszközzel a helyszínen.',
     badgeText: 'Gyerekeknek • Minden eszköz biztosítva',
-    heroHeadline: 'Rajztanfolyam gyerekeknek, ahol az ő fantáziájuk az iránytű',
-    heroHeadlineB: 'Kreatív rajztanfolyam gyerekeknek barátságos műtermi közegben',
-    heroSubtitle:
-      'Nincs unalmas egyenfeladat – gyermeked a saját kedvenc témáin keresztül tanulja meg a biztos rajzolás és színhasználat alapjait.',
+    heroHeadline: formatChildrenHeroHeadline('Rajztanfolyam gyerekeknek'),
+    heroHeadlineB: formatChildrenHeroHeadline('Rajztanfolyam gyerekeknek'),
+    heroSubtitle: CHILDREN_HERO_INTRO_TEXT,
     heroImage: '/wp-content/uploads/2024/01/1920w_1080h_7-1.jpg',
     sectionImage: '/wp-content/uploads/2024/01/3.jpg',
     ctaLabel: 'ÉRDEKEL A FOGLALKOZÁS',
@@ -677,36 +718,22 @@ export const LANDING_PAGES: LandingPageData[] = [
   {
     serviceName: 'Műterem',
     path: '/muterem/',
+    unifiedContent: true,
     seoTitle: 'Műterem Budapest XIV. – Városligeti Nyitott Műterem 2002 óta',
     metaDescription:
       'Nyitott alkotói műterem Budapesten, az Abonyi utca 8-ban. Csütörtök–szombat 14–21h között minden eszköz helyben, folyamatos szakmai támogatással.',
     badgeText: 'Nyitott alkotótér 2002 óta • Abonyi utca 8.',
-    heroHeadline: 'Műterem, ahol végre szabadon és saját ritmusodban alkothatsz',
-    heroHeadlineB: 'Városligeti Nyitott Műterem: a hely, ahol otthon érzi magát az alkotás',
-    heroSubtitle:
-      'Nincs otthon helyed festőállványnak, vagy hiányzik az inspiráló alkotói közösség? Ülj be hozzánk a Városliget melletti műtermünkbe!',
+    heroHeadline: formatWorkshopStudioHeroHeadline('Műterem'),
+    heroHeadlineB: formatWorkshopStudioHeroHeadline('Műterem'),
+    heroSubtitle: WORKSHOP_STUDIO_HERO_SUBTITLE,
     heroImage: '/wp-content/uploads/2024/01/header-bgr.jpg',
     sectionImage: '/wp-content/uploads/2024/01/65.jpg',
     ctaLabel: 'ÉRDEKLŐDÖM',
     ctaLabelB: 'ÉRDEKEL A FOGLALKOZÁS',
-    introHeading: 'Egy nyitott műterem 2002 óta azoknak, akik nem művészként élnek, de alkotni vágynak',
-    introLead:
-      'Varga Zsófia azért álmodta meg az Abonyi utca 8-ban működő műtermet, hogy legyen egy valódi hely mindazoknak, akikben él a teremtő kedv.',
-    details: {
-      whatWeOffer:
-        'Teljesen felszerelt alkotói műteremhasználat csütörtökön, pénteken és szombaton 14:00 és 21:00 óra között, szakmai jelenléttel.',
-      whoIsItFor:
-        'Bárkinek, aki szeretne kiszakadni a szürke hétköznapokból, szereti a valódi festékszagú műtermi hangulatot és a kreatív társaságot.',
-      whatYouGet:
-        'Állványok, asztalok, polcok teli csendéleti tárgyakkal, művészeti albumok, konyhai kávé–tea–mikró és névre szóló saját tárolódoboz.',
-      whyChooseThis:
-        'Otthon nem kell összepakolnod az asztalt vacsorához: a műteremben félbehagyhatod a képed, és jövő héten pontosan onnan folytathatod.',
-      benefits: [
-        'Profi műtermi környezet Budapest XIV. kerületében.',
-        'Folyamatos szakmai segítség, ha elakadsz vagy véleményre vágysz.',
-        'Kedvező alkalmi (10 000 Ft) vagy örökös 10 alkalmas bérleti (85 000 Ft) belépés.',
-      ],
-    },
+    introHeading: WORKSHOP_STUDIO_HOW_IT_WORKS_HEADING,
+    introLead: WORKSHOP_STUDIO_HOW_IT_WORKS_BODY,
+    details: WORKSHOP_STUDIO_DETAILS,
+    scheduleNote: WORKSHOP_STUDIO_SCHEDULE_NOTE,
     trustGallery: [
       { src: '/wp-content/uploads/2024/01/65.jpg', caption: 'A műterem belső tere és tárgyai' },
       { src: '/wp-content/uploads/2024/01/68.jpg', caption: 'Alkotás a polcok és képek között' },
@@ -750,36 +777,22 @@ export const LANDING_PAGES: LandingPageData[] = [
   {
     serviceName: 'Rajz workshop',
     path: '/rajz-workshop/',
+    unifiedContent: true,
     seoTitle: 'Rajz workshop Budapesten – Gyakorlati műtermi rajzolás',
     metaDescription:
       'Személyre szabott rajz workshop előképzettség nélkül és újrakezdőknek a Városligetnél. Arányok, tónusozás és csendélet saját tempóban, Varga Zsófiával.',
     badgeText: 'Gyakorlati rajzolás • Kezdőknek is nyitott',
-    heroHeadline: 'Rajz workshop élő szakmai visszajelzéssel, felesleges kötöttségek nélkül',
-    heroHeadlineB: 'Fedezd fel a biztos vonalvezetés és tónusozás örömét rajz workshopunkon',
-    heroSubtitle:
-      'Akár egy délutánt szánnál a rajzolás kipróbálására, akár rendszeresen gyakorolnál, a műteremben minden rajzeszköz és azonnali szakmai segítség vár.',
+    heroHeadline: formatWorkshopStudioHeroHeadline('Rajz workshop'),
+    heroHeadlineB: formatWorkshopStudioHeroHeadline('Rajz workshop'),
+    heroSubtitle: WORKSHOP_STUDIO_HERO_SUBTITLE,
     heroImage: '/wp-content/uploads/2024/01/1920w_1080h_6.jpg',
     sectionImage: '/wp-content/uploads/2024/01/1118.webp',
     ctaLabel: 'ÉRDEKLŐDÖM',
     ctaLabelB: 'KÉREK TOVÁBBI INFORMÁCIÓT',
-    introHeading: 'Hogyan zajlik nálunk egy gyakorlati rajz workshop?',
-    introLead:
-      'Az első szabadon választott témától indulva közösen nézzük át a formák, arányok és fények működését, így valódi képi látásmódot építesz.',
-    details: {
-      whatWeOffer:
-        'Folyamatosan elérhető, egyéni figyelemre épülő rajz workshopot, ahol grafit, szén, kréta vagy pasztell segítségével fejlesztheted a tudásodat.',
-      whoIsItFor:
-        'Azoknak, akik először kóstolnának bele a műtermi rajzolásba, illetve visszatérő hobbirajzolóknak, akik pontosabb térlátást és árnyékolást szeretnének.',
-      whatYouGet:
-        'Teljes alaprajzos eszközhasználat helyben, válogatott műtermi fotók és csendéleti tárgyak, valamint közvetlen egyéni korrekció.',
-      whyChooseThis:
-        'Nem futószalagos hétvégi gyorstalpalót kapsz, hanem olyan alapot, amire bármikor ráépíthetsz a korlátlan érvényű 10 alkalmas bérlettel is.',
-      benefits: [
-        'Már egy alkalom alatt megtapasztalod a figyelmes rajzolás logikáját.',
-        'Mindenki a saját választott témáján dolgozik.',
-        'Nincs felvételi vagy kötelező előképzettség.',
-      ],
-    },
+    introHeading: WORKSHOP_STUDIO_HOW_IT_WORKS_HEADING,
+    introLead: WORKSHOP_STUDIO_HOW_IT_WORKS_BODY,
+    details: WORKSHOP_STUDIO_DETAILS,
+    scheduleNote: WORKSHOP_STUDIO_SCHEDULE_NOTE,
     transparencyNote:
       'Működési tudnivaló: a rajz workshop nem előre rögzített tematikájú egyszeri csoportalakulatként működik, hanem csütörtök–péntek–szombat 14:00–21:00 között bármely nyitvatartási napon látogatható, bejelentkezéssel legkésőbb aznap 14 óráig.',
     trustGallery: [
@@ -846,10 +859,9 @@ export const LANDING_PAGES: LandingPageData[] = [
     metaDescription:
       'Szeretetteljes rajztanítás gyerekeknek Varga Zsófia rajztanár műtermében. Iskolás gyerekeknek személyre szabott figyelemmel 2002 óta.',
     badgeText: 'Gyerekeknek • Diplomás rajztanártól',
-    heroHeadline: 'Rajztanítás gyerekeknek: személyes figyelem és valódi sikerélmény',
-    heroHeadlineB: 'Türelmes rajztanítás gyerekeknek iskolai szigor és osztályzás nélkül',
-    heroSubtitle:
-      'Gyermeked nálunk megtapasztalja, hogy nem kell tökéletesnek lennie az első vonalnak – a kíváncsiságból és a jó tanácsokból születik a biztos tudás.',
+    heroHeadline: formatChildrenHeroHeadline('Rajztanítás gyerekeknek'),
+    heroHeadlineB: formatChildrenHeroHeadline('Rajztanítás gyerekeknek'),
+    heroSubtitle: CHILDREN_HERO_INTRO_TEXT,
     heroImage: '/wp-content/uploads/2024/01/1920w_1080h_7-1.jpg',
     sectionImage: '/wp-content/uploads/2024/01/1137.jpg',
     ctaLabel: 'ÉRDEKEL A FOGLALKOZÁS',
@@ -951,36 +963,22 @@ export const LANDING_PAGES: LandingPageData[] = [
   {
     serviceName: 'Képzőművészeti oktatás',
     path: '/kepzomuveszeti-oktatas/',
+    unifiedContent: true,
     seoTitle: 'Képzőművészeti oktatás Budapest – Városligeti Nyitott Műterem',
     metaDescription:
       'Átfogó képzőművészeti oktatás Varga Zsófia festőművész-rajztanár vezetésével. Rajz, festészet, portfólió és egyéni stílusfejlesztés Budapesten.',
     badgeText: 'Festőművész-rajztanár vezetésével • 1996 óta diplomával',
-    heroHeadline: 'Képzőművészeti oktatás egyéni útmutatással, mesterkélt szabályok nélkül',
-    heroHeadlineB: 'Komplex képzőművészeti oktatás a rajztól a festészetig Budapesten',
-    heroSubtitle:
-      'Varga Zsófia a Képzőművészeti Főiskola festőművész-rajztanár szakán szerzett tudását adja át érthető, közvetlen és támogató formában.',
+    heroHeadline: formatWorkshopStudioHeroHeadline('Képzőművészeti oktatás'),
+    heroHeadlineB: formatWorkshopStudioHeroHeadline('Képzőművészeti oktatás'),
+    heroSubtitle: WORKSHOP_STUDIO_HERO_SUBTITLE,
     heroImage: '/wp-content/uploads/2024/01/1920w_1080h_8.jpg',
     sectionImage: '/wp-content/uploads/2024/01/68.jpg',
     ctaLabel: 'SZERETNÉK JELENTKEZNI',
     ctaLabelB: 'ÉRDEKEL A FOGLALKOZÁS',
-    introHeading: 'Képzőművészet emberközelből: sokszínűség és szakmai rendszer egyszerre',
-    introLead:
-      'Már 1993-ban úgy fogalmazott az alapító: a képzőművészet az élet sokszínűségének és törvényszerűségeinek megértése – nem elefántcsonttorony.',
-    details: {
-      whatWeOffer:
-        'A rajz és festészet különböző műfajait átfogó képzőművészeti oktatást, amely összeköti a klasszikus szakmai alapokat az egyéni önkifejezéssel.',
-      whoIsItFor:
-        'Művészet iránt mélyebben érdeklődőknek, felvételizőknek és olyan felnőtteknek vagy fiataloknak, akik többféle képzőművészeti technikát szeretnének megismerni.',
-      whatYouGet:
-        'Szerkezetes rajzolás, tónustan, színtan, csendélet-beállítás, művészeti albumok böngészése és egyéni portfólió-konzultáció.',
-      whyChooseThis:
-        'Salzburgi és angliai szabadiskolai tapasztalatokkal gazdagított szemlélet, amely 2002 óta Budapesten működik töretlenül.',
-      benefits: [
-        'Tiszta, érthető szakmai alapok anélkül, hogy elveszne az egyéniséged.',
-        'Minden technika egy helyen kipróbálható a műteremben.',
-        'Kortárs elidegenedéstől mentes, szerethető alkotóközeg.',
-      ],
-    },
+    introHeading: WORKSHOP_STUDIO_HOW_IT_WORKS_HEADING,
+    introLead: WORKSHOP_STUDIO_HOW_IT_WORKS_BODY,
+    details: WORKSHOP_STUDIO_DETAILS,
+    scheduleNote: WORKSHOP_STUDIO_SCHEDULE_NOTE,
     trustGallery: [
       { src: '/wp-content/uploads/2024/01/68.jpg', caption: 'Képzőművészeti munka a műteremben' },
       { src: '/wp-content/uploads/2024/01/artist_350w_500h_6.jpg', caption: 'Fábri Krisztián alkotása' },
@@ -995,36 +993,22 @@ export const LANDING_PAGES: LandingPageData[] = [
   {
     serviceName: 'Alkotó workshop',
     path: '/alkoto-workshop/',
+    unifiedContent: true,
     seoTitle: 'Alkotó workshop Budapest – Nyitott műtermi kreatív délutánok',
     metaDescription:
       'Sokoldalú alkotó workshop a Városligetnél: rajzolás, festés és kísérletezés többféle anyaggal, előképzettség nélkül, családias műtermi hangulatban.',
     badgeText: 'Kreatív kísérletezés • Minden eszköz egy helyen',
-    heroHeadline: 'Alkotó workshop határok nélkül: kísérletezz, játssz és hozz létre saját művet',
-    heroHeadlineB: 'Sokoldalú alkotó workshop, ahol a fantáziád szabja meg az irányt',
-    heroSubtitle:
-      'Nem tudsz dönteni a rajz és a festés között? A nyitott műteremben mindkettővel bátran kísérletezhetsz, szakértő segítséggel az ötleteléstől a befejezésig.',
+    heroHeadline: formatWorkshopStudioHeroHeadline('Alkotó workshop'),
+    heroHeadlineB: formatWorkshopStudioHeroHeadline('Alkotó workshop'),
+    heroSubtitle: WORKSHOP_STUDIO_HERO_SUBTITLE,
     heroImage: '/wp-content/uploads/2024/01/main-4.jpg',
     sectionImage: '/wp-content/uploads/2024/01/1097.webp',
     ctaLabel: 'SZERETNÉK JELENTKEZNI',
     ctaLabelB: 'ÉRDEKEL A FOGLALKOZÁS',
-    introHeading: 'Alkotó workshop egy valódi képzőművészeti műhelyben',
-    introLead:
-      'A polcokon lévő csendéleti tárgyak, fotóalbumok és színes technikák együtt inspirálnak arra, hogy minden alkalommal valami újat próbálj ki.',
-    details: {
-      whatWeOffer:
-        'Szabad témaválasztású alkotó workshopot, ahol kombinálhatod a rajzos és festészeti anyagokat, vagy akár több alkalmon keresztül építhetsz fel egy összetettebb képet.',
-      whoIsItFor:
-        'Kreatív feltöltődésre vágyó felnőtteknek, fiataloknak és minden érdeklődőnek, aki szigorú szabályok nélküli, mégis szakmailag támogatott alkotóteret keres.',
-      whatYouGet:
-        'Különféle alapanyagok kipróbálása a helyszínen, művészeti albumok, tea–kávé és visszajáróként névre szóló saját eszköztároló doboz.',
-      whyChooseThis:
-        'Varga Zsófia 2002 óta vezeti a műtermet azzal a céllal, hogy a nem művészként élők is átélhessék az alkotás szabadságát.',
-      benefits: [
-        'Több művészeti eszköz és technika szabad ötvözése.',
-        'Nincs sietség vagy egységes sablonfeladat.',
-        'Rugalmas csütörtök–szombati látogatási lehetőség.',
-      ],
-    },
+    introHeading: WORKSHOP_STUDIO_HOW_IT_WORKS_HEADING,
+    introLead: WORKSHOP_STUDIO_HOW_IT_WORKS_BODY,
+    details: WORKSHOP_STUDIO_DETAILS,
+    scheduleNote: WORKSHOP_STUDIO_SCHEDULE_NOTE,
     transparencyNote:
       'Tájékoztatás: az alkotó workshopok nem kötött csoportos tematikájú alkalmak, hanem a csütörtök–szombat 14:00–21:00 közötti nyitott műtermi időben zajlanak. Egyedi kiscsoportos alkotódélután iránt az űrlapon tudsz érdeklődni.',
     trustGallery: [
@@ -1087,36 +1071,22 @@ export const LANDING_PAGES: LandingPageData[] = [
   {
     serviceName: 'Páros élményfestés',
     path: '/paros-elmenyfestes/',
+    unifiedContent: true,
     seoTitle: 'Páros élményfestés Budapest – Közös alkotás a műteremben',
     metaDescription:
       'Közös páros élményfestés és rajzolás Budapest XIV. kerületében. Alkossatok együtt pároddal, barátoddal vagy gyermekeddel kötetlen műtermi hangulatban.',
     badgeText: 'Közös kreatív program • Csütörtök–Szombat 14–21h',
-    heroHeadline: 'Páros élményfestés kötetlenül: alkossatok egymás mellett saját témával',
-    heroHeadlineB: 'Közös páros élményfestés és kikapcsolódás a Városligeti Nyitott Műteremben',
-    heroSubtitle:
-      'Üljetek le egymás mellé egy hangulatos délutánra vagy estére: mindketten a saját kedvenc témátokon dolgozhattok, miközben együtt élitek át az alkotás örömét.',
+    heroHeadline: formatWorkshopStudioHeroHeadline('Páros élményfestés'),
+    heroHeadlineB: formatWorkshopStudioHeroHeadline('Páros élményfestés'),
+    heroSubtitle: WORKSHOP_STUDIO_HERO_SUBTITLE,
     heroImage: '/wp-content/uploads/2024/01/footer-bgr.jpg',
     sectionImage: '/wp-content/uploads/2024/01/1080.webp',
     ctaLabel: 'SZERETNÉK JELENTKEZNI',
     ctaLabelB: 'ÉRDEKEL A FOGLALKOZÁS',
-    introHeading: 'Milyen egy közös festős délután a nyitott műteremben?',
-    introLead:
-      'Nem kell ugyanazt a képet festenetek: mindenki a saját ötletét valósítja meg szakmai segítséggel, mégis közös marad az élmény és a műtermi feltöltődés.',
-    details: {
-      whatWeOffer:
-        'Páros vagy közös részvételt a műterem nyitvatartási napjain (csütörtök, péntek, szombat 14:00–21:00), ahol mindkettőtök munkáját személyes útmutatás kíséri.',
-      whoIsItFor:
-        'Pároknak közös minőségi programként, barátoknak, testvéreknek vagy szülő–gyermek párosoknak, akik együtt szeretnének valami maradandót alkotni.',
-      whatYouGet:
-        'Minden szükséges rajz- és festőeszköz helyben (10 000 Ft/fő, színes festőanyagok +1 000–2 000 Ft/fő), nyugodt zene, konyhai tea–kávé és támogató légkör.',
-      whyChooseThis:
-        'Előképzettség nélkül is sikerélményt ad, és sokkal személyesebb, nyugodtabb közegben zajlik, mint a zsúfolt tömeges élményfestések.',
-      benefits: [
-        'Egymás mellett alkothattok, mégis szabadon választhattok témát.',
-        'Nincs merev kétórás kapkodás: délután vagy este is maradhattok 21 óráig.',
-        'Valódi szakmai támogatás Varga Zsófiától mindkettőtöknek.',
-      ],
-    },
+    introHeading: WORKSHOP_STUDIO_HOW_IT_WORKS_HEADING,
+    introLead: WORKSHOP_STUDIO_HOW_IT_WORKS_BODY,
+    details: WORKSHOP_STUDIO_DETAILS,
+    scheduleNote: WORKSHOP_STUDIO_SCHEDULE_NOTE,
     transparencyNote:
       'Fontos tájékoztatás: a páros részvétel a műterem normál nyitvatartási idejében (Csütörtök–Szombat 14:00–21:00) valósul meg, aznapi 14 óráig történő előzetes bejelentkezéssel; külön zárt körű rendezvény vagy vendéglátó csomag igénye esetén kérjük egyeztess az űrlapon!',
     trustGallery: [
@@ -1137,10 +1107,9 @@ export const LANDING_PAGES: LandingPageData[] = [
     metaDescription:
       'Játékos mégis valódi alapokat adó rajztanulás gyerekeknek Budapest XIV. kerületében. Személyes bátorítás és kreatív szabadság Varga Zsófiával.',
     badgeText: 'Gyerekeknek és szülőknek • Biztos alapok',
-    heroHeadline: 'Rajztanulás gyerekeknek, ahol az öröm és a technikai fejlődés kéz a kézben jár',
-    heroHeadlineB: 'Sikerélményt adó rajztanulás gyerekeknek iskolai szorongás nélkül',
-    heroSubtitle:
-      'Ha gyermeked szeret rajzolni, de néha elkeseredik, mert „nem úgy sikerül, ahogy elképzelte”, a műteremben érthető, kedves segítséget kap.',
+    heroHeadline: formatChildrenHeroHeadline('Rajztanulás gyerekeknek'),
+    heroHeadlineB: formatChildrenHeroHeadline('Rajztanulás gyerekeknek'),
+    heroSubtitle: CHILDREN_HERO_INTRO_TEXT,
     heroImage: '/wp-content/uploads/2024/01/1920w_1080h_7-1.jpg',
     sectionImage: '/wp-content/uploads/2024/01/83.jpg',
     ctaLabel: 'ÉRDEKEL A FOGLALKOZÁS',
@@ -1224,10 +1193,9 @@ export const LANDING_PAGES: LandingPageData[] = [
     metaDescription:
       'Gyerekbarát rajziskola Budapest XIV. kerületében, az Abonyi utca 8-ban. Sokszínű alkotási lehetőségek, biztos alapok és bátorító légkör 2002 óta.',
     badgeText: 'Gyerekeknek • Biztos rajzi és művészeti alapok',
-    heroHeadline: 'Rajziskola gyerekeknek, ahol komolyan veszik a fantáziájukat',
-    heroHeadlineB: 'Kreatív rajziskola gyerekeknek Budapesten, támogató légkörben',
-    heroSubtitle:
-      'Kis- és nagyiskolások számára olyan helyet teremtettünk, ahol a játékos felfedezésből észrevétlenül épülnek fel a komoly képalkotási alapok.',
+    heroHeadline: formatChildrenHeroHeadline('Rajziskola gyerekeknek'),
+    heroHeadlineB: formatChildrenHeroHeadline('Rajziskola gyerekeknek'),
+    heroSubtitle: CHILDREN_HERO_INTRO_TEXT,
     heroImage: '/wp-content/uploads/2024/01/1920w_1080h_7-1.jpg',
     sectionImage: '/wp-content/uploads/2024/01/1140.jpg',
     ctaLabel: 'SZERETNÉK JELENTKEZNI',
@@ -1282,10 +1250,9 @@ export const LANDING_PAGES: LandingPageData[] = [
     metaDescription:
       'Személyre szabott rajzoktatás gyerekeknek előképzettség nélkül és tehetséggondozással. Várjuk a kis- és nagyiskolásokat Varga Zsófia műtermében.',
     badgeText: 'Gyerekeknek • Személyes fejlesztés és élmény',
-    heroHeadline: 'Rajzoktatás gyerekeknek: személyre szabott útmutatás és felszabadult alkotás',
-    heroHeadlineB: 'Örömteli rajzoktatás gyerekeknek, ahol minden ötlet számít',
-    heroSubtitle:
-      'Megmutatjuk gyermekednek, hogyan fordítsa át fantáziáját látványos rajzokká és festményekké – szigor és teljesítménykényszer nélkül.',
+    heroHeadline: formatChildrenHeroHeadline('Rajzoktatás gyerekeknek'),
+    heroHeadlineB: formatChildrenHeroHeadline('Rajzoktatás gyerekeknek'),
+    heroSubtitle: CHILDREN_HERO_INTRO_TEXT,
     heroImage: '/wp-content/uploads/2024/01/1920w_1080h_7-1.jpg',
     sectionImage: '/wp-content/uploads/2024/01/12.jpg',
     ctaLabel: 'ÉRDEKEL A FOGLALKOZÁS',

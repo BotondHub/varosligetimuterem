@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /koszonom/
+Disallow: /api/
+
+Sitemap: https://varosligetimuterem.hu/sitemap.xml

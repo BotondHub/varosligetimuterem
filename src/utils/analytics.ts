@@ -15,7 +15,11 @@ export function trackConversionEvent(
   }
 }
 
-export function updateDocumentSeo(title: string, description: string): void {
+export function updateDocumentSeo(
+  title: string,
+  description: string,
+  canonicalUrl?: string
+): void {
   if (typeof document === 'undefined') return;
   document.title = title;
 
@@ -29,6 +33,24 @@ export function updateDocumentSeo(title: string, description: string): void {
   setMeta('meta[name="description"]', description);
   setMeta('meta[property="og:title"]', title);
   setMeta('meta[property="og:description"]', description);
+
+  if (canonicalUrl) {
+    let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!link) {
+      link = document.createElement('link');
+      link.setAttribute('rel', 'canonical');
+      document.head.appendChild(link);
+    }
+    link.setAttribute('href', canonicalUrl);
+
+    let ogUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+    if (!ogUrl) {
+      ogUrl = document.createElement('meta');
+      ogUrl.setAttribute('property', 'og:url');
+      document.head.appendChild(ogUrl);
+    }
+    ogUrl.setAttribute('content', canonicalUrl);
+  }
 }
 
 export function setRobotsNoIndex(enabled: boolean): void {

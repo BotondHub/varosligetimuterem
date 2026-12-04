@@ -259,6 +259,25 @@ export async function handleWorkerRequest(
     return jsonResponse({ ok: false, error: 'Not Found' }, 404);
   }
 
+  // Permanent 301 redirect from legacy Szolgáltatások URLs to /foglalkozasok/
+  if (
+    (request.method === 'GET' || request.method === 'HEAD') &&
+    (path === '/szolgaltatasok' ||
+      path === '/szolgaltatasok/' ||
+      path === '/bemutatkozas/szolgaltatasok' ||
+      path === '/bemutatkozas/szolgaltatasok/')
+  ) {
+    const target = new URL('/foglalkozasok/', url.origin);
+    target.search = url.search;
+    return new Response(null, {
+      status: 301,
+      headers: {
+        Location: target.toString(),
+        'Cache-Control': 'public, max-age=3600',
+      },
+    });
+  }
+
   // Serve static SPA assets via Cloudflare ASSETS binding
   const assetResponse = await env.ASSETS.fetch(request);
 

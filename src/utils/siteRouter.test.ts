@@ -62,14 +62,14 @@ test('validateInquiryForm catches missing required fields and accepts valid inpu
   assert.deepEqual(good.errors, {});
 });
 
-test('Hungarian primary navigation places Szolgáltatások between Bemutatkozás and Rajziskola képekben and excludes removed Covid page', () => {
+test('Hungarian primary navigation places Foglalkozások between Rajziskola képekben and Alkotások and excludes removed Covid page', () => {
   const primary = HEADER_CONFIG.hu.primary;
   assert.deepEqual(
     primary.map((item) => item.label),
     [
       'Bemutatkozás',
-      'Szolgáltatások',
       'Rajziskola képekben',
+      'Foglalkozások',
       'Alkotások',
       'Árak / elérhetőségek',
     ]
@@ -81,14 +81,29 @@ test('Hungarian primary navigation places Szolgáltatások between Bemutatkozás
   );
   assert.equal(normalizePath('/covid/'), '/');
   assert.equal(normalizePath('/en/covid-2/'), '/en/home-2/');
+  assert.equal(normalizePath('/szolgaltatasok/'), '/foglalkozasok/');
+  assert.equal(normalizePath('/szolgaltatasok'), '/foglalkozasok/');
+  assert.equal(normalizePath('/bemutatkozas/szolgaltatasok/'), '/foglalkozasok/');
 
-  const szolgItem = primary[1];
-  assert.equal(szolgItem.path, '/bemutatkozas/szolgaltatasok/');
-  assert.equal(szolgItem.children, undefined);
+  const foglItem = primary[2];
+  assert.equal(foglItem.label, 'Foglalkozások');
+  assert.equal(foglItem.path, '/foglalkozasok/');
+  assert.equal(foglItem.children, undefined);
+
+  const crumbs = getBreadcrumbs('/foglalkozasok/', 'Foglalkozások', 'hu');
+  assert.deepEqual(crumbs, [
+    { label: 'KEZDŐLAP', path: '/' },
+    { label: 'FOGLALKOZÁSOK' },
+  ]);
 
   const introChildren = primary[0].children ?? [];
   assert.equal(
-    introChildren.some((c) => c.path === '/bemutatkozas/szolgaltatasok/' || c.label.toLowerCase().includes('szolgáltatások')),
+    introChildren.some(
+      (c) =>
+        c.path.includes('szolgaltatasok') ||
+        c.path.includes('foglalkozasok') ||
+        c.label.toLowerCase().includes('szolgáltatások')
+    ),
     false
   );
   assert.equal(introChildren.length, 6);

@@ -133,7 +133,7 @@ test('all 28 landing page paths have zero collisions with existing site pages an
   const existing = new Set<string>([
     ...rawSiteData.pages.map((p) => p.path),
     ...rawSiteData.posts.map((p) => p.path),
-    '/bemutatkozas/szolgaltatasok/',
+    '/foglalkozasok/',
   ]);
 
   const uniquePaths = new Set<string>();
@@ -168,7 +168,16 @@ const ADULT_UNIFIED_3_SERVICES = new Set([
   'Rajziskola felnőtteknek',
 ]);
 
-test('all 28 landing pages have unique SEO titles, meta descriptions, headlines, and exact unified copy for the 9 target services and 2 Jobb agyféltekés services', () => {
+const UNIFIED_6_WORKSHOP_STUDIO_SERVICES = new Set([
+  'Műterem',
+  'Rajz workshop',
+  'Festő workshop',
+  'Alkotó workshop',
+  'Páros élményfestés',
+  'Képzőművészeti oktatás',
+]);
+
+test('all 28 landing pages have unique SEO titles, meta descriptions, headlines, and exact unified copy for the target service groups', () => {
   const titles = new Set<string>();
   const descriptions = new Set<string>();
   const headlines = new Set<string>();
@@ -176,6 +185,7 @@ test('all 28 landing pages have unique SEO titles, meta descriptions, headlines,
   let unifiedCount = 0;
   let adultUnifiedCount = 0;
   let jobbAgyfeltekesCount = 0;
+  let unified6WorkshopStudioCount = 0;
 
   for (const lp of LANDING_PAGES) {
     assert.ok(
@@ -297,8 +307,68 @@ test('all 28 landing pages have unique SEO titles, meta descriptions, headlines,
           'Valódi műtermi hangulat Budapest XIV. kerületében, a Városliget mellett.',
           'Rugalmas érkezés csütörtökön, pénteken és szombaton 14:00 és 21:00 között.',
         ]);
+      } else if (UNIFIED_6_WORKSHOP_STUDIO_SERVICES.has(lp.serviceName)) {
+        unified6WorkshopStudioCount++;
+        assert.equal(lp.unifiedContent, true, `${lp.serviceName} must have unifiedContent: true`);
+        const expectedHeadline = `Több mint ${lp.serviceName.toLowerCase()}: kreatív találkozóhely a Városliget mellett, ahol gyerekek és felnőttek, hasonló érdeklődésű emberek között, felszabadultan alkothatsz.`;
+        assert.equal(lp.heroHeadline, expectedHeadline);
+        assert.equal(lp.heroHeadlineB, expectedHeadline);
+        assert.equal(
+          lp.heroSubtitle,
+          'Akár teljesen az alapoktól indulsz, akár évek után vennél újra ceruzát a kezedbe, személyre szabottan segítünk a fejlődésben.'
+        );
+        assert.equal(lp.introHeading, 'Hogyan működik?');
+        assert.equal(
+          lp.introLead,
+          [
+            'Nálunk nem mindenki ugyanazt a csendéletet másolja. Ehelyett egy közös nyelv és gondolkodásmód kialakítása a cél, miközben mindenki a saját maga által választott témájú és technikájú képen dolgozik.',
+            'Egyszerre rajzolnak az újonnan érkezők, és festenek a már régebb óta alkotók. Felnőttek és gyerekek egyaránt jelen vannak a műteremben, így egymástól is lehet tanulni.',
+            'Lehet alkalmanként vagy heti rendszerességgel dolgozni a műteremben. Mindenkit megvár a készülő képe, bármikor szeretné folytatni.',
+            'A folyamatos bátorítást és szakmai segítséget Varga Zsófia adja, aki maga is szívesen fogadja mások hozzászólását az éppen készülő festményéhez.',
+          ].join('\n\n')
+        );
+        assert.equal(
+          lp.details.whatWeOffer,
+          [
+            'Egyéniségednek és vágyaidnak megfelelően foglalkozhatsz rajzolással, festészettel vagy bármely színes technikával.',
+            'Nálunk a festészet és a rajz nem különül el: mindkettő segíti a másikban való fejlődést. Akár egyszerre több képet is készíthetsz, rajzolhatsz és festhetsz – minden csak kedv kérdése.',
+            'Lehetőség van célirányosan, gyorsabban és arányosan megtanulni rajzolni, de ez nem kötelező. Sokan több év festés után fognak bele a rajztanulásba.',
+            'A helyszínen választhatsz fotókat inspirációként, vagy csendéletet is beállíthatsz. Minden elképzelést és vágyat igyekszünk megvalósítani.',
+          ].join('\n\n')
+        );
+        assert.equal(
+          lp.details.whatYouGet,
+          [
+            'A térábrázolást és a mélység érzékeltetését mindenképpen elsajátíthatod, akár tájkép, akár bármilyen általad választott téma feldolgozása során, képről képre haladva.',
+            'Sokan a komponálásban, a saját színek és anyagok használatának felfedezésében lelik örömüket. Ők lassabban, saját tempójukban, szinte észrevétlenül tanulják meg a klasszikus, arányos rajzolást.',
+            'De akár néhány alkalom alatt is eljuthatsz a perspektivikus ábrázolástól és az arányok pontos mérésétől a szerkezetes rajzolásig.',
+          ].join('\n\n')
+        );
+        assert.equal(
+          lp.details.whyChooseThis,
+          [
+            '2002 óta sokan már 5, 10 vagy akár 20 éve látogatják a műtermet. Az alkotás életük részévé vált.',
+            'Eközben hétről hétre új érdeklődők érkeznek. Mindegy, hogy egyszeri alkalommal vagy rendszeresen veszel részt a foglalkozásokon: a műteremben az alkotás örömét és a teljes kikapcsolódás lehetőségét élheted meg.',
+          ].join('\n\n')
+        );
+        assert.equal(
+          lp.details.benefitsLead,
+          'Mindenki a saját szintjéről indul, és a saját tempójában fejlődik.'
+        );
+        assert.deepEqual(lp.details.benefits, [
+          'Valódi műtermi hangulat Budapest XIV. kerületében, a Városliget mellett.',
+          'Személyre szabott szakmai segítség és folyamatos bátorítás.',
+          'Szabad témaválasztás és többféle alkotótechnika kipróbálása.',
+          'Felnőttek és gyerekek számára is nyitott, inspiráló alkotói közeg.',
+          'Lehetőség egyszeri alkalomra és rendszeres műtermi munkára is.',
+        ]);
+        assert.equal(
+          lp.scheduleNote,
+          'Rugalmas érkezés csütörtökön, pénteken és szombaton, 14:00 és 21:00 között.'
+        );
       } else {
         assert.equal(lp.unifiedContent, undefined, `Unexpected unifiedContent on ${lp.serviceName}`);
+        assert.equal(lp.scheduleNote, undefined, `Unexpected scheduleNote on ${lp.serviceName}`);
         assert.ok(lp.details.whoIsItFor, `Missing whoIsItFor on untouched page ${lp.serviceName}`);
         assert.equal(
           nonUnifiedOffers.has(lp.details.whatWeOffer),
@@ -315,6 +385,7 @@ test('all 28 landing pages have unique SEO titles, meta descriptions, headlines,
   assert.equal(unifiedCount, 9);
   assert.equal(adultUnifiedCount, 3);
   assert.equal(jobbAgyfeltekesCount, 2);
+  assert.equal(unified6WorkshopStudioCount, 6);
 });
 
 const BLUE_SKY_PLACEHOLDER_MD5 = '41ce9de73c8a472f61b82b15025711d3';
@@ -509,6 +580,16 @@ test('all session and pass prices are updated to 10 000 Ft and 85 000 Ft while c
   );
   assert.ok(landingComp.includes('Színes anyagok használata: 1 000–2 000,- HUF'));
   assert.ok(landingComp.includes('színes anyaghasználat +1 000–2 000 Ft'));
+  assert.equal(
+    landingComp.includes('page.badgeText'),
+    false,
+    'Hero blue badge (page.badgeText) must not be rendered on the 28 service landing pages'
+  );
+  assert.equal(
+    landingComp.includes('bg-[#1283c0]/90'),
+    false,
+    'Blue hero badge decoration must be completely removed from ServiceLandingPage.tsx'
+  );
 });
 
 const CHILDREN_8_SERVICES = [
@@ -539,7 +620,18 @@ test("all 8 children's service pages incorporate Varga Zsófia's tailored teachi
   const uniqueWhyChoose = new Set<string>();
   const uniqueTeacherApproaches = new Set<string>();
 
+  const EXPECTED_VERBATIM_CHILDREN_INTRO =
+    'A mai világban napról napra fontosabbá válik hogy a gyerekek megőrizzék a bennük rejlő kreatívitást. Ebben a műteremben minden igyekezettel tartjuk ezt szem előtt. Önálló feladat választással kezdődik a legnagyobb szabadságot megadva az anyag használatban. A gyerekek fantáziájára bízunk mindent de a képkészítés folyamatában lépésről lépésre végigkísérjük. Először önbizalmat adunk. Lassanként helyzettől függően érjük el hogy meghaladják önmagukat hogy megérkezzenek a "jól megérdemelt munka eredménye" érzéshez. MIvel a műteremben együtt rajzol, fest a legkülönbözőbb korosztály így a gyerekek láthatják ahogy festmények akár hetek, hónapok során készülnek el. Így fejlődik kitartásuk, koncenrációjuk. Itt a gyerekeket egyenrangú partnerként  kezeljük: ők ugyanúgy részesévé válnak a műterem életének, ugyanúgy elfogadjuk véleményüket, hozzászólásaikat. Azon vagyunk hogy folyamatos fejlődést éljenek meg mindenféle diktátum nélkül. Kizárólag saját örömükre. A műterembe sok gimnazista, egyetemista jár akik 7-8-9 évesen kezdték - ma már olajfestményeket készítenek.';
+
   for (const page of childrenPages) {
+    const expectedChildrenHeadline = `Több mint ${page.serviceName.toLowerCase()}:`;
+    assert.equal(page.heroHeadline, expectedChildrenHeadline);
+    assert.equal(page.heroHeadlineB, expectedChildrenHeadline);
+    assert.equal(
+      page.heroSubtitle.split('\n\n').join(' '),
+      EXPECTED_VERBATIM_CHILDREN_INTRO,
+      `Verbatim children's hero intro mismatch on ${page.serviceName}`
+    );
     assert.ok(page.teacherApproach, `Missing teacherApproach on ${page.serviceName}`);
     assert.ok(page.introLead.includes('\n\n'), `Expected multi-paragraph introLead on ${page.serviceName}`);
     assert.ok(page.details.whatWeOffer.includes('\n\n'), `Expected multi-paragraph whatWeOffer on ${page.serviceName}`);
