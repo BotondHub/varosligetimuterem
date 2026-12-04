@@ -42,7 +42,7 @@ test('index.html installs AW-954747343 Google tag and gtag_report_conversion exa
   assert.equal(gtagJsInitMatches?.length, 1, 'Expected exactly one gtag js init call');
 
   const configMatches = html.match(/gtag\('config',\s*'AW-954747343'\)/g);
-  assert.equal(configMatches, null, 'Expected no extra gtag config call with gtm.js tag');
+  assert.equal(configMatches?.length, 1, 'Expected exactly one AW-954747343 config call');
 
   const fnMatches = html.match(/function\s+gtag_report_conversion\s*\(/g);
   assert.equal(fnMatches?.length, 1, 'Expected exactly one gtag_report_conversion definition');
