@@ -19,7 +19,12 @@ import { ServiceLandingPage } from './components/ServiceLandingPage';
 import { ThankYouPage } from './components/ThankYouPage';
 import type { InquirySuccessPayload } from './components/InquiryForm';
 import { findLandingPageByPath } from './data/landingPages';
-import { setRobotsNoIndex, updateDocumentSeo } from './utils/analytics';
+import {
+  consumePendingThankYouInquiry,
+  redirectToThankYouPage,
+  setRobotsNoIndex,
+  updateDocumentSeo,
+} from './utils/analytics';
 
 const siteData = rawSiteData as SiteData;
 
@@ -38,8 +43,10 @@ export default function App() {
   const [currentSearch, setCurrentSearch] = useState<string>(
     () => window.location.search
   );
-  const [lastInquiry, setLastInquiry] = useState<InquirySuccessPayload | null>(
-    null
+  const [lastInquiry] = useState<InquirySuccessPayload | null>(() =>
+    normalizePath(window.location.pathname) === '/koszonom/'
+      ? consumePendingThankYouInquiry()
+      : null
   );
 
   useEffect(() => {
@@ -66,8 +73,7 @@ export default function App() {
   };
 
   const handleInquirySuccess = (payload: InquirySuccessPayload) => {
-    setLastInquiry(payload);
-    navigate('/koszonom/');
+    redirectToThankYouPage(payload);
   };
 
   const isThankYou = currentPath === '/koszonom/';
