@@ -73,8 +73,6 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
         serviceName,
       });
     } catch (err) {
-      submittingRef.current = false;
-      setSubmitting(false);
       if (err instanceof InquirySubmitError) {
         setServerError(err.message);
       } else {
@@ -84,6 +82,9 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
             : 'Az üzenet küldése sikertelen volt. Kérjük, próbáld újra vagy írj a varosligetimuterem@gmail.com címre.'
         );
       }
+    } finally {
+      submittingRef.current = false;
+      setSubmitting(false);
     }
   };
 

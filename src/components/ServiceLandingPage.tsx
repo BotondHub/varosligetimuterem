@@ -162,8 +162,6 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
         serviceName: page.serviceName,
       });
     } catch (err) {
-      submittingRef.current = false;
-      setSubmitting(false);
       if (err instanceof InquirySubmitError) {
         setServerError(err.message);
       } else {
@@ -171,6 +169,9 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
           'Az üzenet küldése sikertelen volt. Kérjük, próbáld újra vagy írj a varosligetimuterem@gmail.com címre.'
         );
       }
+    } finally {
+      submittingRef.current = false;
+      setSubmitting(false);
     }
   };
 
