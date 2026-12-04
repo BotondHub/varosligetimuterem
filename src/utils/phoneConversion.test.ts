@@ -30,16 +30,19 @@ function extractConversionScript(html: string): string {
 test('index.html installs AW-954747343 Google tag and gtag_report_conversion exactly once without duplication', () => {
   const html = readIndexHtml();
 
-  const gtagSrcMatches = html.match(
-    /https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=AW-954747343/g
+  const gtmSrcMatches = html.match(
+    /https:\/\/www\.googletagmanager\.com\/gtm\.js\?id=AW-954747343/g
   );
-  assert.equal(gtagSrcMatches?.length, 1, 'Expected exactly one gtag/js AW-954747343 script');
+  assert.equal(gtmSrcMatches?.length, 1, 'Expected exactly one gtm.js AW-954747343 script');
 
-  const gtmSrcMatches = html.match(/googletagmanager\.com\/gtm\.js/g);
-  assert.equal(gtmSrcMatches, null, 'Expected no duplicate gtm.js script');
+  const gtagSrcMatches = html.match(/googletagmanager\.com\/gtag\/js/g);
+  assert.equal(gtagSrcMatches, null, 'Expected no duplicate gtag/js script');
+
+  const gtagJsInitMatches = html.match(/gtag\('js',\s*new Date\(\)\)/g);
+  assert.equal(gtagJsInitMatches?.length, 1, 'Expected exactly one gtag js init call');
 
   const configMatches = html.match(/gtag\('config',\s*'AW-954747343'\)/g);
-  assert.equal(configMatches?.length, 1, 'Expected exactly one AW-954747343 config call');
+  assert.equal(configMatches, null, 'Expected no extra gtag config call with gtm.js tag');
 
   const fnMatches = html.match(/function\s+gtag_report_conversion\s*\(/g);
   assert.equal(fnMatches?.length, 1, 'Expected exactly one gtag_report_conversion definition');
