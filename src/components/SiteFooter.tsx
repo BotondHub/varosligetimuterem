@@ -6,9 +6,14 @@ import type { Lang } from '../utils/siteRouter';
 interface SiteFooterProps {
   lang: Lang;
   onNavigate: (path: string) => void;
+  onOpenCookieSettings?: () => void;
 }
 
-export const SiteFooter: React.FC<SiteFooterProps> = ({ lang, onNavigate }) => {
+export const SiteFooter: React.FC<SiteFooterProps> = ({
+  lang,
+  onNavigate,
+  onOpenCookieSettings,
+}) => {
   const cfg = HEADER_CONFIG[lang];
   const [showTop, setShowTop] = useState(false);
 
@@ -82,7 +87,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ lang, onNavigate }) => {
       <div className="bg-white py-5 px-6">
         <div className="max-w-[1290px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-[14px] text-[#3e3e3e] font-serif-body">
           <div className="sm:w-1/2 sm:text-center">{cfg.copyright}</div>
-          <div className="sm:w-1/2 sm:text-center">
+          <div className="sm:w-1/2 sm:text-center flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
             <a
               href="/bemutatkozas/partnerek/"
               onClick={(e) => handleNav(e, '/bemutatkozas/partnerek/')}
@@ -90,6 +95,20 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ lang, onNavigate }) => {
             >
               partnerek
             </a>
+            {onOpenCookieSettings && (
+              <>
+                <span aria-hidden="true" className="text-[#a0aec0]">
+                  ·
+                </span>
+                <button
+                  type="button"
+                  onClick={onOpenCookieSettings}
+                  className="text-[#3e3e3e] hover:text-[#1283c0] transition-colors bg-transparent border-0 p-0 cursor-pointer font-serif-body text-[14px]"
+                >
+                  Cookie beállítások
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>

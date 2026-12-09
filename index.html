@@ -1,11 +1,48 @@
 <!doctype html>
 <html lang="hu-HU">
   <head>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtm.js?id=AW-954747343"></script>
+    <!-- Google tag (gtag.js) + Consent Mode v2 (Advanced) -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
+
+      gtag('consent', 'default', {
+        'ad_storage': 'denied',
+        'ad_user_data': 'denied',
+        'ad_personalization': 'denied',
+        'analytics_storage': 'denied'
+      });
+
+      (function restoreGoogleConsent() {
+        try {
+          var raw = window.localStorage.getItem('vnm_cookie_consent_v1');
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          if (
+            !parsed ||
+            parsed.version !== '1.0.0' ||
+            !parsed.categories ||
+            parsed.categories.necessary !== true
+          ) {
+            return;
+          }
+          var marketing = parsed.categories.marketing === true;
+          var statistics = parsed.categories.statistics === true;
+          if (marketing || statistics) {
+            gtag('consent', 'update', {
+              'ad_storage': marketing ? 'granted' : 'denied',
+              'ad_user_data': marketing ? 'granted' : 'denied',
+              'ad_personalization': marketing ? 'granted' : 'denied',
+              'analytics_storage': statistics ? 'granted' : 'denied'
+            });
+          }
+        } catch (_err) {
+          // Keep default denied states if storage is unavailable
+        }
+      })();
+    </script>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=AW-954747343"></script>
+    <script>
       gtag('js', new Date());
       gtag('config', 'AW-954747343');
     </script>

@@ -19,6 +19,7 @@ import {
 import type { GalleryImage, TestimonialItem } from '../types/site';
 import { validateInquiryForm } from '../utils/siteRouter';
 import { trackConversionEvent } from '../utils/analytics';
+import { trackMetaLead } from '../utils/metaPixel';
 import { InquirySubmitError, submitInquiryForm } from '../utils/inquiryClient';
 import { LandingHeader } from './LandingHeader';
 import { LightboxModal } from './LightboxModal';
@@ -31,6 +32,7 @@ interface ServiceLandingPageProps {
   search: string;
   onNavigate: (path: string) => void;
   onInquirySuccess: (payload: InquirySuccessPayload) => void;
+  onOpenCookieSettings?: () => void;
 }
 
 const VERIFIED_STUDIO_PILLARS = [
@@ -72,6 +74,7 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
   search,
   onNavigate,
   onInquirySuccess,
+  onOpenCookieSettings,
 }) => {
   const resolved = useMemo(
     () => resolveLandingVariant(page, search),
@@ -151,12 +154,25 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
         website,
         formLoadedAt: formLoadedAtRef.current,
       });
-      trackConversionEvent('generate_lead', {
-        service: page.serviceName,
-        landing_path: page.path,
-        variant: resolved.variant,
-        inquiry_id: submitted.inquiryId,
-      });
+      try {
+        trackConversionEvent('generate_lead', {
+          service: page.serviceName,
+          landing_path: page.path,
+          variant: resolved.variant,
+          inquiry_id: submitted.inquiryId,
+        });
+      } catch {
+        // Isolate analytics errors from Meta Pixel and redirect flow
+      }
+      try {
+        trackMetaLead({
+          inquiryId: submitted.inquiryId,
+          serviceName: page.serviceName,
+          source: 'service-landing',
+        });
+      } catch {
+        // Isolate Meta Pixel errors from Google Ads and redirect flow
+      }
       onInquirySuccess({
         inquiryId: submitted.inquiryId,
         serviceName: page.serviceName,
@@ -809,7 +825,23 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
       <footer className="w-full bg-white border-t border-[#e2e8f0] py-5 px-6">
         <div className="max-w-[1290px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[15px] font-serif-body text-[#4a5568]">
           <span>© 2026 Városligeti Nyitott Műterem</span>
-          <span>Budapest XIV. ker. Abonyi utca 8. • +36 20 9461 581</span>
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+            <span>Budapest XIV. ker. Abonyi utca 8. • +36 20 9461 581</span>
+            {onOpenCookieSettings && (
+              <>
+                <span aria-hidden="true" className="text-[#a0aec0]">
+                  ·
+                </span>
+                <button
+                  type="button"
+                  onClick={onOpenCookieSettings}
+                  className="text-[#4a5568] hover:text-[#1283c0] transition-colors bg-transparent border-0 p-0 cursor-pointer font-serif-body text-[15px]"
+                >
+                  Cookie beállítások
+                </button>
+              </>
+            )}
+          </div>
         </div>
       </footer>
 

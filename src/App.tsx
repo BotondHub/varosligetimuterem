@@ -25,6 +25,18 @@ import {
   setRobotsNoIndex,
   updateDocumentSeo,
 } from './utils/analytics';
+import {
+  readCookieConsent,
+  saveCookieConsent,
+  type CookieConsentRecord,
+  type CookieConsentSelectionInput,
+} from './utils/cookieConsent';
+import {
+  syncMetaPixelWithConsent,
+  trackMetaPageView,
+} from './utils/metaPixel';
+import { updateGoogleConsentMode } from './utils/googleConsent';
+import { CookieConsent } from './components/CookieConsent';
 
 const siteData = rawSiteData as SiteData;
 
@@ -48,6 +60,34 @@ export default function App() {
       ? consumePendingThankYouInquiry()
       : null
   );
+  const [cookieConsent, setCookieConsent] = useState<CookieConsentRecord | null>(
+    () => readCookieConsent()
+  );
+  const [cookieSettingsOpen, setCookieSettingsOpen] = useState(false);
+
+  const currentPageUrl = `${currentPath}${currentSearch}`;
+  const marketingGranted = Boolean(cookieConsent?.categories.marketing);
+
+  // Synchronize Meta Pixel lifecycle with stored or updated marketing consent
+  useEffect(() => {
+    syncMetaPixelWithConsent(marketingGranted, currentPageUrl);
+    // Intentionally triggered on consent status change; SPA transitions are tracked below
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [marketingGranted]);
+
+  // Track SPA route transitions without duplicating the initial PageView
+  useEffect(() => {
+    if (!marketingGranted) return;
+    trackMetaPageView(currentPageUrl);
+  }, [currentPageUrl, marketingGranted]);
+
+  const handleSaveCookieConsent = (selection: CookieConsentSelectionInput) => {
+    const saved = saveCookieConsent(selection);
+    updateGoogleConsentMode(saved.categories);
+    syncMetaPixelWithConsent(saved.categories.marketing, currentPageUrl);
+    setCookieConsent(saved);
+    setCookieSettingsOpen(false);
+  };
 
   useEffect(() => {
     const onPopState = () => {
@@ -321,15 +361,30 @@ export default function App() {
     );
   };
 
+  const cookieConsentOverlay = (
+    <CookieConsent
+      consent={cookieConsent}
+      settingsOpen={cookieSettingsOpen}
+      onOpenSettings={() => setCookieSettingsOpen(true)}
+      onCloseSettings={() => setCookieSettingsOpen(false)}
+      onSaveConsent={handleSaveCookieConsent}
+      onNavigate={navigate}
+    />
+  );
+
   if (matchedLanding) {
     return (
-      <ServiceLandingPage
-        page={matchedLanding}
-        testimonials={siteData.hu.home.testimonials}
-        search={currentSearch}
-        onNavigate={navigate}
-        onInquirySuccess={handleInquirySuccess}
-      />
+      <>
+        <ServiceLandingPage
+          page={matchedLanding}
+          testimonials={siteData.hu.home.testimonials}
+          search={currentSearch}
+          onNavigate={navigate}
+          onInquirySuccess={handleInquirySuccess}
+          onOpenCookieSettings={() => setCookieSettingsOpen(true)}
+        />
+        {cookieConsentOverlay}
+      </>
     );
   }
 
@@ -346,7 +401,13 @@ export default function App() {
 
       <div className="flex-1">{renderMainContent()}</div>
 
-      <SiteFooter lang={lang} onNavigate={navigate} />
+      <SiteFooter
+        lang={lang}
+        onNavigate={navigate}
+        onOpenCookieSettings={() => setCookieSettingsOpen(true)}
+      />
+
+      {cookieConsentOverlay}
     </div>
   );
 }

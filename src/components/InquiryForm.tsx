@@ -1,5 +1,6 @@
 import React, { useId, useRef, useState } from 'react';
 import { trackConversionEvent } from '../utils/analytics';
+import { trackMetaLead } from '../utils/metaPixel';
 import { InquirySubmitError, submitInquiryForm } from '../utils/inquiryClient';
 import { validateInquiryForm, type Lang } from '../utils/siteRouter';
 
@@ -63,11 +64,24 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
         website,
         formLoadedAt: formLoadedAtRef.current,
       });
-      trackConversionEvent('generate_lead', {
-        form_source: source,
-        inquiry_id: submitted.inquiryId,
-        lang,
-      });
+      try {
+        trackConversionEvent('generate_lead', {
+          form_source: source,
+          inquiry_id: submitted.inquiryId,
+          lang,
+        });
+      } catch {
+        // Isolate analytics errors from Meta Pixel and redirect flow
+      }
+      try {
+        trackMetaLead({
+          inquiryId: submitted.inquiryId,
+          serviceName,
+          source,
+        });
+      } catch {
+        // Isolate Meta Pixel errors from Google Ads and redirect flow
+      }
       onSuccess({
         inquiryId: submitted.inquiryId,
         serviceName,
