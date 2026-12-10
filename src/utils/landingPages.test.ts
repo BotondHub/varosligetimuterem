@@ -461,6 +461,15 @@ test('all 28 landing pages have unique SEO titles, meta descriptions, headlines,
           lp.scheduleNote,
           'Rugalmas érkezés csütörtökön, pénteken és szombaton, 14:00-tól 21:00-ig, a Városliget mellett.'
         );
+      } else if (
+        lp.path === '/rajzszakkor-gyerekeknek/' ||
+        lp.path === '/rajztanfolyam-gyerekeknek/' ||
+        lp.path === '/jobb-agyfeltekes-rajztanfolyam-gyerekeknek/' ||
+        lp.path === '/rajziskola-gyerekeknek/'
+      ) {
+        assert.equal(lp.unifiedContent, undefined, `Unexpected unifiedContent on ${lp.serviceName}`);
+        assert.equal(lp.scheduleNote, undefined, `Unexpected scheduleNote on ${lp.serviceName}`);
+        assert.ok(lp.details.whoIsItFor, `Missing whoIsItFor on ${lp.serviceName}`);
       } else {
         assert.equal(lp.unifiedContent, undefined, `Unexpected unifiedContent on ${lp.serviceName}`);
         assert.equal(lp.scheduleNote, undefined, `Unexpected scheduleNote on ${lp.serviceName}`);
@@ -600,6 +609,16 @@ test('every image referenced across all 28 landing pages, siteData (including HT
   assert.equal(byPath.get('/en/arts/paintings-graphics/')?.gallery.length, 142);
   assert.equal(postsByPath.get('/alkotasok/fabri-krisztian/')?.featuredImage, '/wp-content/uploads/2024/01/artist_350w_500h_6.jpg');
   assert.equal(postsByPath.get('/alkotasok/rakoczi-andras/')?.featuredImage, '/wp-content/uploads/2024/01/1122.webp');
+  const kiketGallery = postsByPath.get('/bemutatkozas/kiket-var-a-muterem/')?.gallery ?? [];
+  assert.equal(kiketGallery.length, 25);
+  assert.deepEqual(
+    kiketGallery.slice(-3).map((img) => img.thumb),
+    [
+      '/wp-content/uploads/2024/01/85.jpg',
+      '/wp-content/uploads/2024/01/kkvamt2.jpg',
+      '/wp-content/uploads/2024/01/kkvamt1.jpg',
+    ]
+  );
 });
 
 test('findLandingPageByPath normalizes missing slashes, redirects legacy routes, and selects A/B variants', () => {
@@ -760,7 +779,14 @@ test("all 8 children's service pages incorporate Varga Zsófia's tailored teachi
     assert.ok(combinedText.includes('önbizalom') || combinedText.includes('önbizalmat'), `Missing önbizalom theme on ${page.serviceName}`);
     assert.ok(combinedText.includes('kitartás'), `Missing kitartás theme on ${page.serviceName}`);
     assert.ok(/egyenrangú (?:partner|tag)/.test(combinedText), `Missing egyenrangú partner/tag theme on ${page.serviceName}`);
-    if (page.path !== '/rajzszakkor-gyerekeknek/') {
+    const SHARED_CHILDREN_SLUGS = new Set([
+      '/rajzszakkor-gyerekeknek/',
+      '/rajztanfolyam-gyerekeknek/',
+      '/jobb-agyfeltekes-rajztanfolyam-gyerekeknek/',
+      '/rajziskola-gyerekeknek/',
+    ]);
+
+    if (!SHARED_CHILDREN_SLUGS.has(page.path)) {
       assert.ok(combinedText.includes('7–9 éves') && combinedText.includes('olajfestmény'), `Missing 7–9 éves / olajfestmény progression on ${page.serviceName}`);
     }
     assert.ok(combinedText.includes('sablon'), `Missing sablonmentesség theme on ${page.serviceName}`);
@@ -773,11 +799,12 @@ test("all 8 children's service pages incorporate Varga Zsófia's tailored teachi
     uniqueTeacherApproaches.add(page.teacherApproach);
   }
 
-  assert.equal(uniqueIntroLeads.size, 7);
-  assert.equal(uniqueOffers.size, 7);
-  assert.equal(uniqueWhatYouGet.size, 7);
-  assert.equal(uniqueWhyChoose.size, 7);
-  assert.equal(uniqueTeacherApproaches.size, 7);
+  // 4 children's pages share the verbatim Rajzszakkör gyerekeknek lower sections; 3 remain distinct
+  assert.equal(uniqueIntroLeads.size, 4);
+  assert.equal(uniqueOffers.size, 4);
+  assert.equal(uniqueWhatYouGet.size, 4);
+  assert.equal(uniqueWhyChoose.size, 4);
+  assert.equal(uniqueTeacherApproaches.size, 4);
 
   const kidsDrawingClub = findLandingPageByPath('/rajzszakkor-gyerekeknek/');
   assert.ok(kidsDrawingClub);
@@ -790,6 +817,33 @@ test("all 8 children's service pages incorporate Varga Zsófia's tailored teachi
     ].join('\n\n')
   );
   assert.equal(kidsDrawingClub.details.whyChooseThis?.includes('Zsófia'), false);
+
+  const expectedCopiedChildrenTargets: Array<[string, string]> = [
+    [
+      '/rajztanfolyam-gyerekeknek/',
+      'Mit ad a rajztanfolyam gyerekeknek a nyitott műteremben?',
+    ],
+    [
+      '/jobb-agyfeltekes-rajztanfolyam-gyerekeknek/',
+      'Mit ad a jobb agyféltekés rajztanfolyam gyerekeknek a nyitott műteremben?',
+    ],
+    [
+      '/rajziskola-gyerekeknek/',
+      'Mit ad a rajziskola gyerekeknek a nyitott műteremben?',
+    ],
+  ];
+
+  for (const [targetPath, expectedHeading] of expectedCopiedChildrenTargets) {
+    const targetPage = findLandingPageByPath(targetPath);
+    assert.ok(targetPage, `Missing target page ${targetPath}`);
+    assert.equal(targetPage.introHeading, expectedHeading);
+    assert.equal(targetPage.introHeading.toLowerCase().includes('rajzszakkör'), false);
+    assert.equal(targetPage.inquiryHeading.toLowerCase().includes('rajzszakkör'), false);
+    assert.equal(targetPage.introLead, kidsDrawingClub.introLead);
+    assert.deepEqual(targetPage.details, kidsDrawingClub.details);
+    assert.equal(targetPage.teacherApproach, kidsDrawingClub.teacherApproach);
+    assert.equal(targetPage.transparencyNote, kidsDrawingClub.transparencyNote);
+  }
 
   const kidsArtTherapy = findLandingPageByPath('/muveszetterapia-gyerekeknek/');
   assert.ok(kidsArtTherapy);
@@ -805,18 +859,16 @@ test("all 8 children's service pages incorporate Varga Zsófia's tailored teachi
   assert.equal(kidsArtTherapy.scheduleNote, adultArtTherapy.scheduleNote);
   assert.ok(kidsArtTherapy.transparencyNote?.includes('nem klinikai'));
 
-  for (const templateFreeSlug of ['/rajziskola-gyerekeknek/', '/rajzoktatas-gyerekeknek/']) {
-    const found = findLandingPageByPath(templateFreeSlug);
-    assert.ok(found);
-    assert.ok(
-      found.introLead.includes('Nem merev sablonok alapján tanítunk') ||
-        found.introLead.includes('nem merev sablonok alapján tanítunk'),
-      `Missing explicit template-free statement on ${templateFreeSlug}`
-    );
-    assert.ok(
-      found.introLead.includes('saját tempójában fejlődhet'),
-      `Missing own-pace statement on ${templateFreeSlug}`
-    );
-  }
+  const kidsDrawingInstruction = findLandingPageByPath('/rajzoktatas-gyerekeknek/');
+  assert.ok(kidsDrawingInstruction);
+  assert.ok(
+    kidsDrawingInstruction.introLead.includes('Nem merev sablonok alapján tanítunk') ||
+      kidsDrawingInstruction.introLead.includes('nem merev sablonok alapján tanítunk'),
+    'Missing explicit template-free statement on /rajzoktatas-gyerekeknek/'
+  );
+  assert.ok(
+    kidsDrawingInstruction.introLead.includes('saját tempójában fejlődhet'),
+    'Missing own-pace statement on /rajzoktatas-gyerekeknek/'
+  );
 });
 

@@ -161,6 +161,38 @@ export const CHILDREN_UNIFIED_WHY_CHOOSE_THIS = [
   'A műteremben mindenki a saját útját járhatja. Nincs összehasonlítgatás vagy elvárás, hogy mindenkinek ugyanúgy kell alkotnia. A cél, hogy a gyerekek örömmel, önbizalommal és egyre nagyobb önállósággal fedezzék fel a bennük rejlő kreativitást.',
 ].join('\n\n');
 
+const CHILDREN_SHARED_INTRO_LEAD = [
+  'A mai világban napról napra fontosabbá válik, hogy a gyerekek megőrizzék a bennük rejlő kreativitást. Nálunk az iskolai keretek helyett a szabadság adja az alapot: a foglalkozások önálló feladatválasztással indulnak, így mindenki azon dolgozhat, ami valóban érdekli.',
+  'A gyerekek fantáziájára bízzuk az alkotás irányát, miközben a különböző korosztályokkal közös műtermi életben személyes, lépésről lépésre haladó szakmai segítséget kapnak.',
+].join('\n\n');
+
+const CHILDREN_SHARED_DETAILS: ServiceDetailBlock = {
+  whatWeOffer: [
+    'Valódi műtermi közegben zajló, kötetlen rajzszakkör gyerekeknek, ahol nem merev sablonokat másolnak, hanem saját témáikon keresztül bontakoztathatják ki önálló alkotói gondolkodásukat.',
+    'Minden rajzeszköz és színes technika szabadon kipróbálható – ceruza, pasztell, akvarell és festék –, így minden gyermek megtalálhatja a saját útját.',
+  ].join('\n\n'),
+  whoIsItFor:
+    'Kis- és nagyiskolás gyerekeknek, valamint olyan szülőknek, akik szeretnék, hogy gyermekük összehasonlítgatás nélkül, inspiráló közösségben őrizze meg az alkotás örömét.',
+  whatYouGet: [
+    'Elsőként önbizalmat adunk a gyerekeknek, majd az egyéni képességeikhez és helyzetükhöz igazodva segítünk abban, hogy meghaladják korábbi határaikat, és eljussanak a saját munkájukból születő valódi sikerélményig.',
+    'Mivel a műteremben többféle korosztály dolgozik együtt, a gyerekek látják, hogyan készülnek el egyes festmények akár heteken vagy hónapokon át – ebből természetesen tanulják meg a türelmet, a kitartást és a koncentrációt.',
+  ].join('\n\n'),
+  whyChooseThis: CHILDREN_UNIFIED_WHY_CHOOSE_THIS,
+  benefits: [
+    'Önálló téma- és anyagválasztás kötelező sablonok és osztályzás nélkül.',
+    'A vegyes korosztályú műterem természetes módon fejleszti a kitartást és a figyelmet.',
+    'Önbizalom, közösségi élmény és valódi sikerélmény minden elkészült képben.',
+  ],
+};
+
+const CHILDREN_SHARED_TEACHER_APPROACH = [
+  'A műteremben a gyerekeket egyenrangú partnerként kezeljük: ugyanúgy részesévé válnak a műterem mindennapi életének, mint a felnőttek. Véleményüket és hozzászólásaikat meghallgatjuk és elfogadjuk.',
+  'Diktátumok és merev elvárások nélkül bátorítjuk őket arra, hogy saját örömükre alkossanak, és közben észrevétlenül, a saját útjukat járva fejlődjenek.',
+].join('\n\n');
+
+const CHILDREN_SHARED_TRANSPARENCY_NOTE =
+  'Megjegyzés a szülőknek: a műterem jelenlegi nyilvános rendje csütörtök–péntek–szombat 14:00–21:00 közötti kötetlen érkezéssel működik. Ha külön korcsoportos vagy iskola utáni fix kezdési időpont érdekel, kérjük, jelezd az érdeklődő űrlapon.';
+
 const JOBB_AGYFELTEKES_INTRO_HEADING = 'Mit kapsz nálunk?';
 
 const JOBB_AGYFELTEKES_INTRO_LEAD = [
@@ -215,34 +247,10 @@ export const LANDING_PAGES: LandingPageData[] = [
     ctaLabel: 'ÉRDEKEL A FOGLALKOZÁS',
     ctaLabelB: 'SZERETNÉK ÉRDEKLŐDNI',
     introHeading: 'Mit ad a rajzszakkör gyerekeknek a nyitott műteremben?',
-    introLead: [
-      'A mai világban napról napra fontosabbá válik, hogy a gyerekek megőrizzék a bennük rejlő kreativitást. Nálunk az iskolai keretek helyett a szabadság adja az alapot: a foglalkozások önálló feladatválasztással indulnak, így mindenki azon dolgozhat, ami valóban érdekli.',
-      'A gyerekek fantáziájára bízzuk az alkotás irányát, miközben a különböző korosztályokkal közös műtermi életben személyes, lépésről lépésre haladó szakmai segítséget kapnak.',
-    ].join('\n\n'),
-    details: {
-      whatWeOffer: [
-        'Valódi műtermi közegben zajló, kötetlen rajzszakkör gyerekeknek, ahol nem merev sablonokat másolnak, hanem saját témáikon keresztül bontakoztathatják ki önálló alkotói gondolkodásukat.',
-        'Minden rajzeszköz és színes technika szabadon kipróbálható – ceruza, pasztell, akvarell és festék –, így minden gyermek megtalálhatja a saját útját.',
-      ].join('\n\n'),
-      whoIsItFor:
-        'Kis- és nagyiskolás gyerekeknek, valamint olyan szülőknek, akik szeretnék, hogy gyermekük összehasonlítgatás nélkül, inspiráló közösségben őrizze meg az alkotás örömét.',
-      whatYouGet: [
-        'Elsőként önbizalmat adunk a gyerekeknek, majd az egyéni képességeikhez és helyzetükhöz igazodva segítünk abban, hogy meghaladják korábbi határaikat, és eljussanak a saját munkájukból születő valódi sikerélményig.',
-        'Mivel a műteremben többféle korosztály dolgozik együtt, a gyerekek látják, hogyan készülnek el egyes festmények akár heteken vagy hónapokon át – ebből természetesen tanulják meg a türelmet, a kitartást és a koncentrációt.',
-      ].join('\n\n'),
-      whyChooseThis: CHILDREN_UNIFIED_WHY_CHOOSE_THIS,
-      benefits: [
-        'Önálló téma- és anyagválasztás kötelező sablonok és osztályzás nélkül.',
-        'A vegyes korosztályú műterem természetes módon fejleszti a kitartást és a figyelmet.',
-        'Önbizalom, közösségi élmény és valódi sikerélmény minden elkészült képben.',
-      ],
-    },
-    teacherApproach: [
-      'A műteremben a gyerekeket egyenrangú partnerként kezeljük: ugyanúgy részesévé válnak a műterem mindennapi életének, mint a felnőttek. Véleményüket és hozzászólásaikat meghallgatjuk és elfogadjuk.',
-      'Diktátumok és merev elvárások nélkül bátorítjuk őket arra, hogy saját örömükre alkossanak, és közben észrevétlenül, a saját útjukat járva fejlődjenek.',
-    ].join('\n\n'),
-    transparencyNote:
-      'Megjegyzés a szülőknek: a műterem jelenlegi nyilvános rendje csütörtök–péntek–szombat 14:00–21:00 közötti kötetlen érkezéssel működik. Ha külön korcsoportos vagy iskola utáni fix kezdési időpont érdekel, kérjük, jelezd az érdeklődő űrlapon.',
+    introLead: CHILDREN_SHARED_INTRO_LEAD,
+    details: CHILDREN_SHARED_DETAILS,
+    teacherApproach: CHILDREN_SHARED_TEACHER_APPROACH,
+    transparencyNote: CHILDREN_SHARED_TRANSPARENCY_NOTE,
     trustGallery: [
       { src: '/wp-content/uploads/2024/01/1137.jpg', caption: 'Közös alkotás a műteremben' },
       { src: '/wp-content/uploads/2024/01/1138.jpg', caption: 'Fiatal és felnőtt alkotók egy térben' },
@@ -438,38 +446,11 @@ export const LANDING_PAGES: LandingPageData[] = [
     sectionImage: '/wp-content/uploads/2024/01/1175.jpg',
     ctaLabel: 'ÉRDEKEL A FOGLALKOZÁS',
     ctaLabelB: 'KÉREK TOVÁBBI INFORMÁCIÓT',
-    introHeading: 'Hogyan segít a szabad megfigyelés a rajzoló gyerekeknek?',
-    introLead: [
-      'Sok gyerek 9–12 éves kor körül azért hagyja abba a rajzolást, mert valósághűbbet szeretne alkotni, mégsem kap hozzá egyéni támpontot – pedig a bennük élő kreativitás megőrzése ebben a korban különösen értékes.',
-      'Nálunk a foglalkozások önálló témaválasztással és a technikák szabad használatával indulnak: a gyerekek fantáziáját bontakoztatjuk ki, miközben a megfigyelés és képkészítés lépéseiben személyesen kísérjük őket.',
-    ].join('\n\n'),
-    details: {
-      whatWeOffer: [
-        'A látásmód fejlődését és a kreatív gondolkodást támogató, egyéni tempójú műtermi foglalkozás, ahol nem sablonokat gyakoroltatunk, hanem a szabad anyaghasználat és saját témák felől közelítjük meg a formák és fények világát.',
-        'Minden gyermek a saját kíváncsiságára építve alakítja ki egyéni alkotói látásmódját.',
-      ].join('\n\n'),
-      whoIsItFor:
-        'Olyan kis- és nagyiskolás gyerekeknek, akik szeretnének bátrabban, figyelmesebben látni és alkotni anélkül, hogy merev szabályok törnék meg a lelkesedésüket.',
-      whatYouGet: [
-        'Mindenekelőtt önbizalmat adunk, hogy elmúljon a „nem tudok rajzolni” gátlás; ezután képességeikhez mérten segítünk meghaladni a korábbi határokat, elvezetve őket az önálló, megérdemelt alkotás öröméhez.',
-        'Látva, hogy a műteremben idősebb diákok és felnőttek akár heteken át dolgoznak egy-egy képen, a gyerekek saját élményükön keresztül értik meg a koncentráció, a türelem és a kitartás értékét.',
-      ].join('\n\n'),
-      whyChooseThis: [
-        'Amikor a gyerekek érzik, hogy az ötleteiket komolyan veszik, a látásmódjuk és a képi gondolkodásuk látványosan megerősödik.',
-        'Több gimnazista és egyetemista fiatalunk 7–9 éves korában kezdte nálunk a rajzolást, mára pedig már önálló olajfestményeket készít – a gyerekkori kíváncsiság hosszú távú alkotói úttá válhat.',
-      ].join('\n\n'),
-      benefits: [
-        'Fejleszti a vizuális látásmódot, az önálló gondolkodást és az önbizalmat.',
-        'Megerősíti a koncentrációt és a kitartást a saját tempó tiszteletével.',
-        'Nincs unalmas sablonmásolás – minden gyermek saját úton halad.',
-      ],
-    },
-    teacherApproach: [
-      'A gyerekeket a műteremben egyenrangú partnerként kezeljük: kíváncsiak vagyunk a látásmódjukra, meghallgatjuk és elfogadjuk véleményüket.',
-      'Diktátumok és kényszer nélkül, bátorítással és szabadsággal segítjük, hogy minden alkalom igazi kreatív felfedezés és öröm legyen.',
-    ].join('\n\n'),
-    transparencyNote:
-      'Pontosítás szülőknek: a műterem nem standardizált 2–4 napos jobb agyféltekés gyerektábort tart, hanem heti nyitvatartásban (Csütörtök–Szombat 14–21 óra között), egyéni mentorálással fejleszti a látásmódot és rajztudást. Külön intenzív turnusok elérhetőségéről kérjük érdeklődj űrlapunkon.',
+    introHeading: 'Mit ad a jobb agyféltekés rajztanfolyam gyerekeknek a nyitott műteremben?',
+    introLead: CHILDREN_SHARED_INTRO_LEAD,
+    details: CHILDREN_SHARED_DETAILS,
+    teacherApproach: CHILDREN_SHARED_TEACHER_APPROACH,
+    transparencyNote: CHILDREN_SHARED_TRANSPARENCY_NOTE,
     trustGallery: [
       { src: '/wp-content/uploads/2024/01/1175.jpg', caption: 'Elmélyült rajzolás a műteremben' },
       { src: '/wp-content/uploads/2024/01/11.webp', caption: 'Állat- és formamegfigyelés' },
@@ -673,38 +654,11 @@ export const LANDING_PAGES: LandingPageData[] = [
     sectionImage: '/wp-content/uploads/2024/01/3.jpg',
     ctaLabel: 'ÉRDEKEL A FOGLALKOZÁS',
     ctaLabelB: 'SZERETNÉK JELENTKEZNI',
-    introHeading: 'Mitől működik igazán jól egy rajztanfolyam gyerekeknek?',
-    introLead: [
-      'A gyerekek akkor fejlődnek a legszebben, ha valódi örömmel érkeznek újra és újra – mert megőrizhetik a bennük rejlő kreativitást, és nem érzik úgy, hogy az iskolai kötöttségek folytatódnak délután.',
-      'A foglalkozások önálló feladatválasztással kezdődnek: a gyerekek fantáziája mutatja az irányt, miközben a technikai fogások elsajátításában lépésről lépésre, figyelmes szakmai segítséggel támogatjuk őket.',
-    ].join('\n\n'),
-    details: {
-      whatWeOffer: [
-        'Személyre szabott gyerek rajztanfolyam a nyitott műteremben, ahol a kis- és nagyiskolások maximális szabadsággal válogathatnak a papírok, ceruzák és színes festékek közül.',
-        'Sablonok és kötelező egyenfeladatok helyett minden gyermek a saját kedvenc témáin keresztül léphet rá a saját alkotói útjára.',
-      ].join('\n\n'),
-      whoIsItFor:
-        'Olyan gyerekeknek és szülőknek, akik fokozatos, mégis szabad és élményszerű alkotói fejlődést keresnek Budapesten.',
-      whatYouGet: [
-        'Elsőként önbizalmat adunk, majd fokozatosan, mindig a gyermek aktuális képességeihez igazodva segítünk átlépni a korábbi korlátokon – így valódi, megérdemelt sikerélmény születik minden elkészült műből.',
-        'A különböző korosztályok közös terében látják, hogy egyes képek akár heteken át készülnek, ami természetes módon erősíti a kitartást és a koncentrációt.',
-      ].join('\n\n'),
-      whyChooseThis: [
-        'A fokozatos fejlődés hosszú évekre is meghatározó élményt adhat: több gimnazista és egyetemista tanítványunk 7–9 éves korában kezdte itt a rajzolást, ma pedig már önálló olajfestményeket készít.',
-        'A gyerekkori kíváncsiságból így válhat valódi tudás és élethosszig tartó szenvedély.',
-      ].join('\n\n'),
-      benefits: [
-        'Fokozatos fejlődés személyes szakmai támogatással és valódi sikerélménnyel.',
-        'Lejárat nélküli 10 alkalmas bérlettel rugalmasan illeszthető a családi napirendbe.',
-        'Sablonok nélkül bátorítja az önálló alkotói gondolkodást és a kitartást.',
-      ],
-    },
-    teacherApproach: [
-      'A műteremben a gyerekeket egyenrangú partnerként kezeljük: hozzászólásaikat, kérdéseiket és véleményüket ugyanúgy meghallgatjuk és elfogadjuk, mint a felnőttekét.',
-      'Nincs diktátum vagy merev számonkérés – célunk a folyamatos fejlődés, miközben a gyermek a saját örömére alkot.',
-    ].join('\n\n'),
-    transparencyNote:
-      'Szülői tájékoztató: a foglalkozások a műterem nyitvatartási idejében (Csütörtök–Péntek–Szombat 14:00–21:00) zajlanak. Külön korosztályos turnusok vagy iskola utáni időpontok kapcsán kérjük, írj üzenetet!',
+    introHeading: 'Mit ad a rajztanfolyam gyerekeknek a nyitott műteremben?',
+    introLead: CHILDREN_SHARED_INTRO_LEAD,
+    details: CHILDREN_SHARED_DETAILS,
+    teacherApproach: CHILDREN_SHARED_TEACHER_APPROACH,
+    transparencyNote: CHILDREN_SHARED_TRANSPARENCY_NOTE,
     trustGallery: [
       { src: '/wp-content/uploads/2024/01/3.jpg', caption: 'Gyermekek és fiatalok alkotásai' },
       { src: '/wp-content/uploads/2024/01/4.jpg', caption: 'Színes, képzeletgazdag munkák' },
@@ -1209,38 +1163,11 @@ export const LANDING_PAGES: LandingPageData[] = [
     sectionImage: '/wp-content/uploads/2024/01/1140.jpg',
     ctaLabel: 'SZERETNÉK JELENTKEZNI',
     ctaLabelB: 'ÉRDEKEL A FOGLALKOZÁS',
-    introHeading: 'Több mint délutáni elfoglaltság: hosszú távra szóló művészeti alapozás',
-    introLead: [
-      'Ebben a rohanó világban egyre értékesebb, ha egy rajziskola megőrzi a gyerekek bennük rejlő kreativitását. Nálunk nem merev sablonok alapján tanítunk: minden gyermek a saját tempójában fejlődhet, szabadon választva feladatot, anyagot és technikát.',
-      'A gyerekek fantáziája jelöli ki az irányt, miközben Varga Zsófia a képkészítés teljes folyamatán lépésről lépésre végigkíséri őket.',
-    ].join('\n\n'),
-    details: {
-      whatWeOffer: [
-        'Egyéni figyelemre épülő, sablonmentes műtermi rajziskolát kis- és nagyiskolás gyerekeknek, ahol mindenki a saját témájával és választott eszközeivel járhatja a saját alkotói útját.',
-        'A helyszínen ceruzától a festékig minden kipróbálható, hogy az önkifejezésnek semmi ne szabjon korlátot.',
-      ].join('\n\n'),
-      whoIsItFor:
-        'Olyan rajzolni szerető gyerekeknek és szüleiknek, akik az iskolai kézműves óráknál többet, valódi műtermi szabadságot és egyéni tempójú fejlődést keresnek.',
-      whatYouGet: [
-        'Mindenekelőtt önbizalmat építünk, majd a gyermek képességeihez és pillanatnyi helyzetéhez igazítva segítjük átlépni korábbi határait, hogy megélje a saját munkájából születő siker örömét.',
-        'Különböző korosztályokkal egy térben alkotva saját szemével látja, hogyan készülnek el festmények heteken vagy hónapokon át – ebből születik meg a türelem, a koncentráció és a kitartás.',
-      ].join('\n\n'),
-      whyChooseThis: [
-        'A haladóbb fiatalok és felnőttek munkái természetes inspirációt jelentenek a gyerekeknek.',
-        'Több gimnazista és egyetemista növendékünk 7–9 éves korában kezdte itt a rajzolást, ma pedig önálló olajfestményeket készít – a korán elültetett alkotói öröm hosszú távon is kitart.',
-      ].join('\n\n'),
-      benefits: [
-        'Nem merev sablonok szerint oktatunk – minden gyermek saját tempójában fejlődik.',
-        'Bátorítja az önálló alkotói gondolkodást, a kitartást és a valódi önbizalmat.',
-        'Rugalmas csütörtök–szombat nyitvatartás Budapest XIV. kerületében.',
-      ],
-    },
-    teacherApproach: [
-      'A műteremben a gyerekeket egyenrangú partnerként kezeljük: ugyanúgy részesei a műtermi közösségnek, mint a felnőttek, véleményüket és hozzászólásaikat figyelmesen elfogadjuk.',
-      'Diktátumok és kényszer helyett bizalmat, szabadságot és bátorítást adunk, hogy valóban saját örömükre alkossanak.',
-    ].join('\n\n'),
-    transparencyNote:
-      'Szülői tájékoztató: a nyitott műterem rendje szerint csütörtökön, pénteken és szombaton 14:00–21:00 óra között fogadjuk a jelentkezőket. Külön gyerekcsoportos időpontok felől bátran érdeklődj az űrlapon!',
+    introHeading: 'Mit ad a rajziskola gyerekeknek a nyitott műteremben?',
+    introLead: CHILDREN_SHARED_INTRO_LEAD,
+    details: CHILDREN_SHARED_DETAILS,
+    teacherApproach: CHILDREN_SHARED_TEACHER_APPROACH,
+    transparencyNote: CHILDREN_SHARED_TRANSPARENCY_NOTE,
     trustGallery: [
       { src: '/wp-content/uploads/2024/01/1140.jpg', caption: 'Fiatalok alkotás közben' },
       { src: '/wp-content/uploads/2024/01/11.webp', caption: 'Állatok és természeti formák rajza' },

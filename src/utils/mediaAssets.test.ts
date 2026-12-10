@@ -54,7 +54,7 @@ describe('Studio image asset integrity & production sync', () => {
 
   it('bundles all original and added studio images in src/media byte-for-byte', () => {
     const mediaFiles = fs.readdirSync(BUNDLED_MEDIA_DIR);
-    assert.equal(mediaFiles.length, 161);
+    assert.equal(mediaFiles.length, 163);
 
     // Key critical files explicitly reported on /varga-zsofia-2/ and other subpages
     for (const critical of [
@@ -68,6 +68,8 @@ describe('Studio image asset integrity & production sync', () => {
       'sanyi1.jpg',
       'sanyi2.jpg',
       'muvterapiagy1.jpg',
+      'kkvamt2.jpg',
+      'kkvamt1.jpg',
     ]) {
       assert.ok(
         mediaFiles.includes(critical),
