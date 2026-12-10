@@ -829,38 +829,11 @@ export const LANDING_PAGES: LandingPageData[] = [
     sectionImage: '/wp-content/uploads/2024/01/1137.jpg',
     ctaLabel: 'ÉRDEKEL A FOGLALKOZÁS',
     ctaLabelB: 'SZERETNÉK JELENTKEZNI',
-    introHeading: 'Hogyan tanítjuk a gyerekeket úgy, hogy közben ne vesszen el a kedvük?',
-    introLead: [
-      'Varga Zsófia már főiskolásként is vezetett rajzszakköröket, gyerektáborokat, és dolgozott óvodás és iskolás korosztállyal – ma pedig minden erejével azon van, hogy a gyerekek megőrizzék a bennük rejlő kreativitást.',
-      'Nálunk a foglalkozások önálló feladatválasztással indulnak, szabad anyag- és technikahasználattal: a képkészítés folyamatában lépésről lépésre segítjük a gyerekeket, merev sablonok nélkül.',
-    ].join('\n\n'),
-    details: {
-      whatWeOffer: [
-        'Egyéni figyelemre épülő rajztanítás gyerekeknek, ahol nem előre gyártott mintákat kell lemásolni, hanem mindenki a saját témáján és választott technikáján keresztül ismeri meg a rajzolás alapjait.',
-        'Minden eszköz helyben várja a fiatalokat, hogy a saját elképzeléseik szerint bontakozhassanak ki.',
-      ].join('\n\n'),
-      whoIsItFor:
-        'Kis- és nagyiskolás gyerekeknek, akik szeretnek alkotni, de az iskolában kevés idő vagy egyéni, támogató figyelem jut a saját ötleteikre.',
-      whatYouGet: [
-        'Elsőként önbizalmat adunk gyermekednek, majd a saját képességeihez igazodva kísérjük tovább, hogy túllépve korábbi korlátain megtapasztalja a jól megérdemelt munka és saját alkotás örömét.',
-        'A vegyes korosztályú műteremben látja, hogyan születnek meg a festmények akár heteken át – így belülről érti meg a türelem, a kitartás és a koncentráció szerepét.',
-      ].join('\n\n'),
-      whyChooseThis: [
-        'Felnőttek és gyerekek természetes összhangban alkotnak nálunk, ami nyugalmat és komoly alkotói kedvet ad.',
-        'Sok jelenlegi gimnazista és egyetemista tanulónk 7–9 éves korában kezdte itt a rajzolást, ma pedig önálló olajfestményeket alkot – bizonyítva, hogy a gyermekkori alapokból tartós szenvedély nőhet ki.',
-      ].join('\n\n'),
-      benefits: [
-        'Nem veszi el a gyerekek önbizalmát merev osztályzással vagy sablonokkal.',
-        'Lépésről lépésre épülő rajzi és festészeti alapok saját témákon át.',
-        'Fejleszti a türelmet, a koncentrációt és akár a művészeti továbbtanulást is támogatja.',
-      ],
-    },
-    teacherApproach: [
-      'A gyerekeket minden helyzetben egyenrangú partnerként kezeljük: részesévé válnak a műterem életének, véleményüket és meglátásaikat szívesen hallgatjuk meg és fogadjuk el.',
-      'Diktátum és szigorú elvárások nélkül bátorítjuk őket, mert a legfontosabb, hogy örömmel és belső szabadsággal alkossanak.',
-    ].join('\n\n'),
-    transparencyNote:
-      'Tájékoztatás: a műterem jelenleg csütörtök–péntek–szombat 14:00–21:00 között fogadja a résztvevőket. Ha kifejezetten külön gyerek-idősáv felől érdeklődsz, kérjük írj nekünk!',
+    introHeading: 'Mit ad a rajztanítás gyerekeknek a nyitott műteremben?',
+    introLead: CHILDREN_SHARED_INTRO_LEAD,
+    details: CHILDREN_SHARED_DETAILS,
+    teacherApproach: CHILDREN_SHARED_TEACHER_APPROACH,
+    transparencyNote: CHILDREN_SHARED_TRANSPARENCY_NOTE,
     trustGallery: [
       { src: '/wp-content/uploads/2024/01/1137.jpg', caption: 'Kreatív figyelem a műteremben' },
       { src: '/wp-content/uploads/2024/01/13.jpg', caption: 'Fiatal résztvevők munkái' },

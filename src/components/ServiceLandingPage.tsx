@@ -35,7 +35,11 @@ interface ServiceLandingPageProps {
   onOpenCookieSettings?: () => void;
 }
 
-const VERIFIED_STUDIO_PILLARS = [
+const VERIFIED_STUDIO_PILLARS: Array<{
+  icon: typeof Award;
+  title: string;
+  text?: string;
+}> = [
   {
     icon: Award,
     title: '2002 óta működő műterem',
@@ -43,8 +47,8 @@ const VERIFIED_STUDIO_PILLARS = [
   },
   {
     icon: Users,
-    title: 'Varga Zsófia festőművész-rajztanár',
-    text: '1988–1996 között a Képzőművészeti Főiskola festőművész, rajztanár szakán végzett, angliai és salzburgi szabadiskolai tapasztalattal.',
+    title:
+      'Varga Zsófia személyre szólóan segít minden kép folyamatában és a képről képre fejlődésben.',
   },
   {
     icon: Sparkles,
@@ -537,9 +541,11 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
                     <h3 className="font-heading font-bold text-[19px] text-[#2d3748] m-0">
                       {pillar.title}
                     </h3>
-                    <p className="font-serif-body text-[18px] leading-[1.45] text-[#4a5568] m-0">
-                      {pillar.text}
-                    </p>
+                    {pillar.text && (
+                      <p className="font-serif-body text-[18px] leading-[1.45] text-[#4a5568] m-0">
+                        {pillar.text}
+                      </p>
+                    )}
                   </div>
                 );
               })}

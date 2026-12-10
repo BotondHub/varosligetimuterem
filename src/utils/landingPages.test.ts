@@ -465,7 +465,8 @@ test('all 28 landing pages have unique SEO titles, meta descriptions, headlines,
         lp.path === '/rajzszakkor-gyerekeknek/' ||
         lp.path === '/rajztanfolyam-gyerekeknek/' ||
         lp.path === '/jobb-agyfeltekes-rajztanfolyam-gyerekeknek/' ||
-        lp.path === '/rajziskola-gyerekeknek/'
+        lp.path === '/rajziskola-gyerekeknek/' ||
+        lp.path === '/rajztanitas-gyerekeknek/'
       ) {
         assert.equal(lp.unifiedContent, undefined, `Unexpected unifiedContent on ${lp.serviceName}`);
         assert.equal(lp.scheduleNote, undefined, `Unexpected scheduleNote on ${lp.serviceName}`);
@@ -704,6 +705,22 @@ test('all session and pass prices are updated to 10 000 Ft and 85 000 Ft while c
     false,
     'Blue hero badge decoration must be completely removed from ServiceLandingPage.tsx'
   );
+  assert.ok(
+    landingComp.includes(
+      'Varga Zsófia személyre szólóan segít minden kép folyamatában és a képről képre fejlődésben.'
+    ),
+    'Expected updated Varga Zsófia pillar sentence in ServiceLandingPage.tsx'
+  );
+  assert.equal(
+    landingComp.includes('1988–1996'),
+    false,
+    'Old 1988–1996 biography text must be removed from ServiceLandingPage.tsx'
+  );
+  assert.equal(
+    landingComp.includes('salzburgi szabadiskolai'),
+    false,
+    'Old Salzburg biography text must be removed from ServiceLandingPage.tsx'
+  );
 });
 
 const CHILDREN_8_SERVICES = [
@@ -784,6 +801,7 @@ test("all 8 children's service pages incorporate Varga Zsófia's tailored teachi
       '/rajztanfolyam-gyerekeknek/',
       '/jobb-agyfeltekes-rajztanfolyam-gyerekeknek/',
       '/rajziskola-gyerekeknek/',
+      '/rajztanitas-gyerekeknek/',
     ]);
 
     if (!SHARED_CHILDREN_SLUGS.has(page.path)) {
@@ -799,12 +817,12 @@ test("all 8 children's service pages incorporate Varga Zsófia's tailored teachi
     uniqueTeacherApproaches.add(page.teacherApproach);
   }
 
-  // 4 children's pages share the verbatim Rajzszakkör gyerekeknek lower sections; 3 remain distinct
-  assert.equal(uniqueIntroLeads.size, 4);
-  assert.equal(uniqueOffers.size, 4);
-  assert.equal(uniqueWhatYouGet.size, 4);
-  assert.equal(uniqueWhyChoose.size, 4);
-  assert.equal(uniqueTeacherApproaches.size, 4);
+  // 5 children's pages share the verbatim Rajzszakkör gyerekeknek lower sections; 2 remain distinct
+  assert.equal(uniqueIntroLeads.size, 3);
+  assert.equal(uniqueOffers.size, 3);
+  assert.equal(uniqueWhatYouGet.size, 3);
+  assert.equal(uniqueWhyChoose.size, 3);
+  assert.equal(uniqueTeacherApproaches.size, 3);
 
   const kidsDrawingClub = findLandingPageByPath('/rajzszakkor-gyerekeknek/');
   assert.ok(kidsDrawingClub);
@@ -830,6 +848,10 @@ test("all 8 children's service pages incorporate Varga Zsófia's tailored teachi
     [
       '/rajziskola-gyerekeknek/',
       'Mit ad a rajziskola gyerekeknek a nyitott műteremben?',
+    ],
+    [
+      '/rajztanitas-gyerekeknek/',
+      'Mit ad a rajztanítás gyerekeknek a nyitott műteremben?',
     ],
   ];
 
