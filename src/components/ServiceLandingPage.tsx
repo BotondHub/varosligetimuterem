@@ -38,6 +38,7 @@ interface ServiceLandingPageProps {
 const VERIFIED_STUDIO_PILLARS: Array<{
   icon: typeof Award;
   title: string;
+  inlineText?: string;
   text?: string;
 }> = [
   {
@@ -47,8 +48,9 @@ const VERIFIED_STUDIO_PILLARS: Array<{
   },
   {
     icon: Users,
-    title:
-      'Varga Zsófia személyre szólóan segít minden kép folyamatában és a képről képre fejlődésben.',
+    title: 'Varga Zsófia',
+    inlineText:
+      'személyre szólóan segít minden kép folyamatában és a képről képre fejlődésben.',
   },
   {
     icon: Sparkles,
@@ -538,13 +540,22 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
                     <div className="inline-flex items-center justify-center w-10 h-10 bg-[#1283c0]/10 text-[#1283c0]">
                       <Icon className="w-5 h-5" aria-hidden="true" />
                     </div>
-                    <h3 className="font-heading font-bold text-[19px] text-[#2d3748] m-0">
-                      {pillar.title}
-                    </h3>
-                    {pillar.text && (
-                      <p className="font-serif-body text-[18px] leading-[1.45] text-[#4a5568] m-0">
-                        {pillar.text}
-                      </p>
+                    {pillar.inlineText ? (
+                      <h3 className="font-heading font-normal text-[19px] text-[#2d3748] m-0">
+                        <strong className="font-bold">{pillar.title}</strong>{' '}
+                        {pillar.inlineText}
+                      </h3>
+                    ) : (
+                      <>
+                        <h3 className="font-heading font-bold text-[19px] text-[#2d3748] m-0">
+                          {pillar.title}
+                        </h3>
+                        {pillar.text && (
+                          <p className="font-serif-body text-[18px] leading-[1.45] text-[#4a5568] m-0">
+                            {pillar.text}
+                          </p>
+                        )}
+                      </>
                     )}
                   </div>
                 );

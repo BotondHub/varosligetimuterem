@@ -151,7 +151,7 @@ function formatChildrenHeroHeadline(serviceName: string): string {
 
 const CHILDREN_HERO_INTRO_TEXT = [
   'A mai világban napról napra fontosabbá válik hogy a gyerekek megőrizzék a bennük rejlő kreatívitást. Ebben a műteremben minden igyekezettel tartjuk ezt szem előtt. Önálló feladat választással kezdődik a legnagyobb szabadságot megadva az anyag használatban. A gyerekek fantáziájára bízunk mindent de a képkészítés folyamatában lépésről lépésre végigkísérjük.',
-  'Először önbizalmat adunk. Lassanként helyzettől függően érjük el hogy meghaladják önmagukat hogy megérkezzenek a "jól megérdemelt munka eredménye" érzéshez. MIvel a műteremben együtt rajzol, fest a legkülönbözőbb korosztály így a gyerekek láthatják ahogy festmények akár hetek, hónapok során készülnek el. Így fejlődik kitartásuk, koncenrációjuk.',
+  'Először önbizalmat adunk. Lassanként helyzettől függően érjük el hogy meghaladják önmagukat hogy megérkezzenek a "jól megérdemelt munka eredménye" érzéshez. Mivel a műteremben együtt rajzol, fest a legkülönbözőbb korosztály így a gyerekek láthatják ahogy festmények akár hetek, hónapok során készülnek el. Így fejlődik kitartásuk, koncenrációjuk.',
   'Itt a gyerekeket egyenrangú partnerként  kezeljük: ők ugyanúgy részesévé válnak a műterem életének, ugyanúgy elfogadjuk véleményüket, hozzászólásaikat. Azon vagyunk hogy folyamatos fejlődést éljenek meg mindenféle diktátum nélkül. Kizárólag saját örömükre. A műterembe sok gimnazista, egyetemista jár akik 7-8-9 évesen kezdték - ma már olajfestményeket készítenek.',
 ].join('\n\n');
 
