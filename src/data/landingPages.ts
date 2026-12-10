@@ -3,8 +3,9 @@ import { normalizePath } from '../utils/siteRouter';
 export interface ServiceDetailBlock {
   whatWeOffer: string;
   whoIsItFor?: string;
+  whatYouGetHeading?: string;
   whatYouGet: string;
-  whyChooseThis: string;
+  whyChooseThis?: string;
   benefitsLead?: string;
   benefits: string[];
 }
@@ -33,6 +34,7 @@ export interface LandingPageData {
     | 'KÉREK TOVÁBBI INFORMÁCIÓT';
   ctaLabelB: string;
   introHeading: string;
+  introSubtitle?: string;
   introLead: string;
   details: ServiceDetailBlock;
   teacherApproach?: string;
@@ -153,6 +155,12 @@ const CHILDREN_HERO_INTRO_TEXT = [
   'Itt a gyerekeket egyenrangú partnerként  kezeljük: ők ugyanúgy részesévé válnak a műterem életének, ugyanúgy elfogadjuk véleményüket, hozzászólásaikat. Azon vagyunk hogy folyamatos fejlődést éljenek meg mindenféle diktátum nélkül. Kizárólag saját örömükre. A műterembe sok gimnazista, egyetemista jár akik 7-8-9 évesen kezdték - ma már olajfestményeket készítenek.',
 ].join('\n\n');
 
+export const CHILDREN_UNIFIED_WHY_CHOOSE_THIS = [
+  'Az alkotás során minden gyermek a saját ötleteiből indulhat ki, és a saját tempójában fejlődhet. Nem kész mintákat kell lemásolniuk, hanem fokozatosan fedezhetik fel, hogyan valósíthatják meg saját elképzeléseiket.',
+  'Minden elkészült kép újabb sikerélményt ad. Közben fejlődik a gyerekek megfigyelőképessége, türelme, kitartása és koncentrációja. Megtanulják, hogy egy alkotás nem mindig egyetlen alkalom alatt készül el, hanem apró lépésekből, sok felfedezésből és próbálkozásból áll.',
+  'A műteremben mindenki a saját útját járhatja. Nincs összehasonlítgatás vagy elvárás, hogy mindenkinek ugyanúgy kell alkotnia. A cél, hogy a gyerekek örömmel, önbizalommal és egyre nagyobb önállósággal fedezzék fel a bennük rejlő kreativitást.',
+].join('\n\n');
+
 const JOBB_AGYFELTEKES_INTRO_HEADING = 'Mit kapsz nálunk?';
 
 const JOBB_AGYFELTEKES_INTRO_LEAD = [
@@ -222,10 +230,7 @@ export const LANDING_PAGES: LandingPageData[] = [
         'Elsőként önbizalmat adunk a gyerekeknek, majd az egyéni képességeikhez és helyzetükhöz igazodva segítünk abban, hogy meghaladják korábbi határaikat, és eljussanak a saját munkájukból születő valódi sikerélményig.',
         'Mivel a műteremben többféle korosztály dolgozik együtt, a gyerekek látják, hogyan készülnek el egyes festmények akár heteken vagy hónapokon át – ebből természetesen tanulják meg a türelmet, a kitartást és a koncentrációt.',
       ].join('\n\n'),
-      whyChooseThis: [
-        'Varga Zsófia főiskolás kora óta vezetett rajzszakköröket és gyerektáborokat, 2002 óta pedig saját nyitott műtermében kíséri a fiatalokat.',
-        'Sok gimnazista és egyetemista tanítványunk 7–9 éves korában kezdte itt a rajzolást, ma pedig már önálló olajfestményeket készít – a gyerekkori szakkör hosszú évekre szóló szenvedéllyé érhet.',
-      ].join('\n\n'),
+      whyChooseThis: CHILDREN_UNIFIED_WHY_CHOOSE_THIS,
       benefits: [
         'Önálló téma- és anyagválasztás kötelező sablonok és osztályzás nélkül.',
         'A vegyes korosztályú műterem természetes módon fejleszti a kitartást és a figyelmet.',
@@ -260,39 +265,35 @@ export const LANDING_PAGES: LandingPageData[] = [
     heroHeadlineB: formatChildrenHeroHeadline('Művészetterápia gyerekeknek'),
     heroSubtitle: CHILDREN_HERO_INTRO_TEXT,
     heroImage: '/wp-content/uploads/2024/01/1920w_1080h_10.jpg',
-    sectionImage: '/wp-content/uploads/2024/01/1141.jpg',
+    sectionImage: '/wp-content/uploads/2024/01/muvterapiagy1.jpg',
     ctaLabel: 'ÉRDEKEL A FOGLALKOZÁS',
     ctaLabelB: 'KÉREK TOVÁBBI INFORMÁCIÓT',
-    introHeading: 'Amikor a rajzolás nem feladat, hanem belső megnyugvás',
+    introHeading: 'A szabad alkotás gyógyító nyugalma',
+    introSubtitle: 'Amikor az alkotás segít megállni és önmagadra figyelni.',
     introLead: [
-      'Gyakran a túl sok iskolai elvárás és összehasonlítgatás veszi el a gyerekek kedvét az önkifejezéstől. Pedig napról napra fontosabb, hogy megőrizzék a bennük rejlő kreativitást – nálunk az élmény, a belső ritmus és a nyugodt elfogadás áll az első helyen.',
-      'Minden alkalom önálló feladatválasztással indul: a gyermek fantáziája határozza meg a témát és az eszközöket, miközben Varga Zsófia türelmes, lépésről lépésre kísérő szakmai támogatást ad.',
+      'Ez a műterem a már 5–10–20 éve visszajárók számára egyfajta „menedék”, ahol otthonos légkörben élhetik meg a teljes szabadságot rajzolás és festés által.',
+      'Egy-egy alkalmi kreatív tevékenység után is sikerélménnyel, feltöltődve, felszabadult érzéssel térhetsz haza, mintha egy rövid, de kalandos utazáson vettél volna részt.',
+      'A személyes út, amelyen eljutsz a kész képig, majd a képről képre való folyamatos fejlődés segíthet az élet más területein is: tükröt tart eléd, rálátást adhat életed kérdéseire, és segíthet jobban megismerni önmagadat.',
+      'Alkotás közben sokszor lehetőséged van kilépni a komfortzónádból, meghaladni önmagadat, mintha egy világ körüli út kalandjait élnéd át.',
     ].join('\n\n'),
     details: {
-      whatWeOffer: [
-        'Bátorító, személyre figyelő műtermi foglalkozás gyerekeknek, amely az önkifejezés szabadságára és a nyugodt, nem versengő alkotói környezetre épül.',
-        'A gyerekek maximális szabadsággal választhatnak rajz- és festőanyagot, így nem sablonok között mozognak, hanem saját egyéni alkotói hangjukra találhatnak rá.',
-      ].join('\n\n'),
+      whatWeOffer:
+        'Nyugodt, de jókedvű elmélyülést az alkotásban, az önkifejezés felszabadult örömét és végül a sikerélmény érzését.',
       whoIsItFor:
-        'Érzékeny, visszahúzódó vagy élénk fantáziájú kis- és nagyiskolás gyerekeknek, akiknek jót tesz egy csendes, elfogadó és támogató műtermi közeg.',
+        'Mindenkinek, aki kreatív csatornán keresztül szeretne lazítani, oldani a feszültséget, és részt venni egy kép elkészítésének kalandjában.',
+      whatYouGetHeading: 'Mit kínálunk a foglalkozások során?',
       whatYouGet: [
-        'Elsőként önbizalmat építünk – hiszen itt nincs „rossz” vonal vagy kötelező minta –, majd mindig a gyermek aktuális helyzetéhez és képességeihez igazodva segítjük át a saját határait, hogy megélje az elkészült munka csendes örömét.',
-        'A különböző korosztályok nyugodt, egymás mellett zajló munkája megmutatja, hogy egy kép több alkalmon át is érlelődhet, így természetesen erősödik a türelem, a kitartás és a koncentráció.',
-      ].join('\n\n'),
-      whyChooseThis: [
-        'Varga Zsófia több évtizedes pedagógiai és szabadiskolai tapasztalata biztosítja azt a békés légkört, ahol a gyerekek teázgatás és beszélgetés mellett alkothatnak.',
-        'Többen 7–9 évesen egy ilyen elfogadó közegben szerettek bele a rajzolásba, és ma már gimnazistaként vagy egyetemistaként önálló olajfestményeket készítenek nálunk.',
+        'Teljes szabadságot az anyag- és témaválasztásban.',
+        'Alkotás közben szakmai segítséget kapsz, ha elakadnál a képkészítés folyamatában.',
       ].join('\n\n'),
       benefits: [
-        'Teljes szabadság az anyag- és témaválasztásban, teljesítménykényszer nélkül.',
-        'Nyugodt, bizalmi környezet, amely támogatja az önbizalom és a türelem növekedését.',
-        'Elfogadó műtermi közösség, ahol a gyermek saját tempójában bontakozhat ki.',
+        'Harmóniát, kitartást és önbizalmat adhat a mindennapokhoz.',
+        'Előképzettség nélkül is megtapasztalható a kreatív alkotás öröme.',
+        'Lehetőséget ad a kikapcsolódásra, az önkifejezésre és a saját alkotói út felfedezésére.',
       ],
     },
-    teacherApproach: [
-      'A gyerekeket a műterem egyenrangú tagjaiként fogadjuk: éppúgy meghallgatjuk és tiszteletben tartjuk a véleményüket, ötleteiket és hozzászólásaikat, mint a felnőtt alkotókét.',
-      'Mindenféle diktátum és merev elvárás nélkül arra törekszünk, hogy a gyermek biztonságban, a saját belső öröméért alkothasson.',
-    ].join('\n\n'),
+    scheduleNote:
+      'Rugalmas érkezés csütörtökön, pénteken és szombaton, 14:00-tól 21:00-ig, a Városliget mellett.',
     transparencyNote:
       'Fontos tudnivaló szülőknek: a műterem nem klinikai gyermekpszichológiai vagy művészetterápiás rendelő, hanem festőművész-rajztanár által vezetett alkotói tér, amely támogató, feszültségoldó légkört nyújt. Gyermekpszichoterápiás ellátás szükségessége esetén külön szakember bevonása ajánlott.',
     trustGallery: [
@@ -813,32 +814,40 @@ export const LANDING_PAGES: LandingPageData[] = [
     metaDescription:
       'Felnőtteknek szóló stresszoldó festés és kreatív önkifejezés a Városligetnél. Nincs elvárás, van nyugodt zene, tea és támogató műtermi légkör.',
     badgeText: 'Felnőtteknek • Stresszoldás és önismeret',
-    heroHeadline: 'Művészetterápia felnőtteknek: engedd el a heti feszültséget ecsettel a kézben',
-    heroHeadlineB: 'Felnőtt lelki feltöltődés és kreatív „énidő” a nyitott műteremben',
-    heroSubtitle:
-      '„A festés nekem egy terápia. Az egész heti feszültséget kifestem magamból.” – Találj vissza önmagadhoz csendes, ítélkezésmentes felnőtt alkotói közegünkben.',
+    heroHeadline: 'A szabad alkotás gyógyító nyugalma',
+    heroHeadlineB: 'A szabad alkotás gyógyító nyugalma',
+    heroSubtitle: 'Amikor az alkotás segít megállni és önmagadra figyelni.',
     heroImage: '/wp-content/uploads/2024/01/footer-bgr.jpg',
     sectionImage: '/wp-content/uploads/2024/01/600w_600h_22.jpg',
     ctaLabel: 'ÉRDEKLŐDÖM',
     ctaLabelB: 'KÉREK TOVÁBBI INFORMÁCIÓT',
     introHeading: 'Miért járnak hozzánk felnőttek kikapcsolódni a munka mellett?',
-    introLead:
-      'Amikor a hétköznapokban minden feladat határidőkre épül, a műteremben végre csak az érzések, a színek és a saját gondolataid számítanak.',
+    introLead: [
+      'Ez a műterem a már 5–10–20 éve visszajárók számára egyfajta „menedék”, ahol otthonos légkörben élhetik meg a teljes szabadságot rajzolás és festés által.',
+      'Egy-egy alkalmi kreatív tevékenység után is sikerélménnyel, feltöltődve, felszabadult érzéssel térhetsz haza, mintha egy rövid, de kalandos utazáson vettél volna részt.',
+      'A személyes út, amelyen eljutsz a kész képig, majd a képről képre való folyamatos fejlődés segíthet az élet más területein is: tükröt tart eléd, rálátást adhat életed kérdéseire, és segíthet jobban megismerni önmagadat.',
+      'Alkotás közben sokszor lehetőséged van kilépni a komfortzónádból, meghaladni önmagadat, mintha egy világ körüli út kalandjait élnéd át.',
+    ].join('\n\n'),
     details: {
       whatWeOffer:
-        'Nyugodt, feszültségmentes alkotóidő felnőtteknek csütörtöktől szombatig 14:00 és 21:00 között, szakértő és figyelmes jelenléttel.',
+        'Nyugodt, de jókedvű elmélyülést az alkotásban, az önkifejezés felszabadult örömét és végül a sikerélmény érzését.',
       whoIsItFor:
-        'Munkahelyi stresszel küzdő felnőtteknek, kiégésből töltődőknek és mindazoknak, akik kreatív úton szeretnének találkozni önmagukkal.',
-      whatYouGet:
-        'Zavarásmentes elmélyülés, választható festő- és rajzeszközök, halk zene, tea–kávé és elfogadó felnőtt közösség.',
+        'Mindenkinek, aki kreatív csatornán keresztül szeretne lazítani, oldani a feszültséget, és részt venni egy kép elkészítésének kalandjában.',
+      whatYouGetHeading: 'Mit kínálunk a foglalkozások során?',
+      whatYouGet: [
+        'Teljes szabadságot az anyag- és témaválasztásban.',
+        'Alkotás közben szakmai segítséget kapsz, ha elakadnál a képkészítés folyamatában.',
+      ].join('\n\n'),
       whyChooseThis:
         'Nálunk nem kell beszélned vagy szerepelned, ha épp csendre vágysz – az ecset és a vászon magáért dolgozik.',
       benefits: [
-        'Bizonyítottan kikapcsolja a napi pörgést és pihenteti az elmét.',
-        'Segít lelassulni és visszatalálni a belső egyensúlyhoz.',
-        'Minden eszköz készen vár a műteremben, előképzettség sem szükséges.',
+        'Harmóniát, kitartást és önbizalmat adhat a mindennapokhoz.',
+        'Előképzettség nélkül is megtapasztalható a kreatív alkotás öröme.',
+        'Lehetőséget ad a kikapcsolódásra, az önkifejezésre és a saját alkotói út felfedezésére.',
       ],
     },
+    scheduleNote:
+      'Rugalmas érkezés csütörtökön, pénteken és szombaton, 14:00-tól 21:00-ig, a Városliget mellett.',
     transparencyNote:
       'Szakmai átláthatóság: műtermünk művészeti szabadiskola, nem egészségügyi vagy klinikai pszichoterápia. Ha orvosi/pszichológiai javallatra keresel szakirányú művészetterapeutát, kérjük egyeztess szakorvossal vagy klinikai terapeutával.',
     trustGallery: [

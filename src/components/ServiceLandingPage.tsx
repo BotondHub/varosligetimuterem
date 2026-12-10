@@ -329,6 +329,11 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
                 <h2 className="font-heading font-bold text-[28px] md:text-[36px] leading-[1.2] text-[#1283c0] m-0">
                   {page.introHeading}
                 </h2>
+                {page.introSubtitle && (
+                  <p className="font-heading font-medium text-[20px] md:text-[22px] leading-[1.35] text-[#2d3748] m-0">
+                    {page.introSubtitle}
+                  </p>
+                )}
                 <div className="space-y-3">
                   {page.introLead.split('\n\n').map((paragraph, idx) => (
                     <p
@@ -376,11 +381,18 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
                 </div>
               )}
 
-              <div className="bg-[#f7fafc] border border-[#1283c0]/20 border-t-4 border-t-[#0ea5b8] p-6 space-y-3">
+              <div
+                className={`bg-[#f7fafc] border border-[#1283c0]/20 border-t-4 border-t-[#0ea5b8] p-6 space-y-3 ${
+                  page.details.whoIsItFor && !page.details.whyChooseThis
+                    ? 'md:col-span-2'
+                    : ''
+                }`}
+              >
                 <h3 className="font-heading font-bold text-[19px] uppercase text-[#1283c0] m-0">
-                  {page.unifiedContent
-                    ? 'Mit kapsz?'
-                    : 'Mit kapsz a foglalkozások során?'}
+                  {page.details.whatYouGetHeading ??
+                    (page.unifiedContent
+                      ? 'Mit kapsz?'
+                      : 'Mit kapsz a foglalkozások során?')}
                 </h3>
                 {page.details.whatYouGet.split('\n').every((line) => line.startsWith('- ')) ? (
                   <ul className="space-y-2.5 list-disc pl-5 m-0 font-serif-body text-[19px] leading-[1.5] text-[#3e3e3e]">
@@ -402,23 +414,25 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
                 )}
               </div>
 
-              <div
-                className={`bg-[#f7fafc] border border-[#1283c0]/20 border-t-4 border-t-[#1283c0] p-6 space-y-3 ${
-                  page.details.whoIsItFor ? '' : 'md:col-span-2'
-                }`}
-              >
-                <h3 className="font-heading font-bold text-[19px] uppercase text-[#1283c0] m-0">
-                  Miért érdemes ezt választanod?
-                </h3>
-                {page.details.whyChooseThis.split('\n\n').map((paragraph, idx) => (
-                  <p
-                    key={idx}
-                    className="font-serif-body text-[19px] leading-[1.5] text-[#3e3e3e] m-0"
-                  >
-                    {paragraph}
-                  </p>
-                ))}
-              </div>
+              {page.details.whyChooseThis && (
+                <div
+                  className={`bg-[#f7fafc] border border-[#1283c0]/20 border-t-4 border-t-[#1283c0] p-6 space-y-3 ${
+                    page.details.whoIsItFor ? '' : 'md:col-span-2'
+                  }`}
+                >
+                  <h3 className="font-heading font-bold text-[19px] uppercase text-[#1283c0] m-0">
+                    Miért érdemes ezt választanod?
+                  </h3>
+                  {page.details.whyChooseThis.split('\n\n').map((paragraph, idx) => (
+                    <p
+                      key={idx}
+                      className="font-serif-body text-[19px] leading-[1.5] text-[#3e3e3e] m-0"
+                    >
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+              )}
             </div>
 
             {page.teacherApproach && (

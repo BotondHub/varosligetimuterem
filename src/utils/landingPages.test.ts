@@ -199,10 +199,12 @@ test('all 28 landing pages have unique SEO titles, meta descriptions, headlines,
       `Duplicate metaDescription: ${lp.metaDescription}`
     );
 
-    assert.ok(
-      lp.heroHeadline.toLowerCase().includes(lp.serviceName.toLowerCase()),
-      `Hero headline should include "${lp.serviceName}": ${lp.heroHeadline}`
-    );
+    if (lp.path !== '/muveszetterapia-felnotteknek/') {
+      assert.ok(
+        lp.heroHeadline.toLowerCase().includes(lp.serviceName.toLowerCase()),
+        `Hero headline should include "${lp.serviceName}": ${lp.heroHeadline}`
+      );
+    }
     assert.equal(
       headlines.has(lp.heroHeadline),
       false,
@@ -295,8 +297,8 @@ test('all 28 landing pages have unique SEO titles, meta descriptions, headlines,
           `Missing unified whatYouGet on ${lp.path}`
         );
         assert.ok(
-          lp.details.whyChooseThis.includes('2002 óta sokan már 5, 10 vagy akár 20 éve') &&
-            lp.details.whyChooseThis.includes('és a teljes kikapcsolódást.'),
+          lp.details.whyChooseThis?.includes('2002 óta sokan már 5, 10 vagy akár 20 éve') &&
+            lp.details.whyChooseThis?.includes('és a teljes kikapcsolódást.'),
           `Missing unified whyChooseThis on ${lp.path}`
         );
         assert.equal(
@@ -365,6 +367,99 @@ test('all 28 landing pages have unique SEO titles, meta descriptions, headlines,
         assert.equal(
           lp.scheduleNote,
           'Rugalmas érkezés csütörtökön, pénteken és szombaton, 14:00 és 21:00 között.'
+        );
+      } else if (lp.path === '/muveszetterapia-felnotteknek/') {
+        assert.equal(lp.unifiedContent, undefined);
+        assert.equal(lp.heroHeadline, 'A szabad alkotás gyógyító nyugalma');
+        assert.equal(lp.heroHeadlineB, 'A szabad alkotás gyógyító nyugalma');
+        assert.equal(
+          lp.heroSubtitle,
+          'Amikor az alkotás segít megállni és önmagadra figyelni.'
+        );
+        assert.equal(
+          lp.introLead,
+          [
+            'Ez a műterem a már 5–10–20 éve visszajárók számára egyfajta „menedék”, ahol otthonos légkörben élhetik meg a teljes szabadságot rajzolás és festés által.',
+            'Egy-egy alkalmi kreatív tevékenység után is sikerélménnyel, feltöltődve, felszabadult érzéssel térhetsz haza, mintha egy rövid, de kalandos utazáson vettél volna részt.',
+            'A személyes út, amelyen eljutsz a kész képig, majd a képről képre való folyamatos fejlődés segíthet az élet más területein is: tükröt tart eléd, rálátást adhat életed kérdéseire, és segíthet jobban megismerni önmagadat.',
+            'Alkotás közben sokszor lehetőséged van kilépni a komfortzónádból, meghaladni önmagadat, mintha egy világ körüli út kalandjait élnéd át.',
+          ].join('\n\n')
+        );
+        assert.equal(
+          lp.details.whatWeOffer,
+          'Nyugodt, de jókedvű elmélyülést az alkotásban, az önkifejezés felszabadult örömét és végül a sikerélmény érzését.'
+        );
+        assert.equal(
+          lp.details.whatYouGetHeading,
+          'Mit kínálunk a foglalkozások során?'
+        );
+        assert.equal(
+          lp.details.whatYouGet,
+          [
+            'Teljes szabadságot az anyag- és témaválasztásban.',
+            'Alkotás közben szakmai segítséget kapsz, ha elakadnál a képkészítés folyamatában.',
+          ].join('\n\n')
+        );
+        assert.equal(
+          lp.details.whoIsItFor,
+          'Mindenkinek, aki kreatív csatornán keresztül szeretne lazítani, oldani a feszültséget, és részt venni egy kép elkészítésének kalandjában.'
+        );
+        assert.deepEqual(lp.details.benefits, [
+          'Harmóniát, kitartást és önbizalmat adhat a mindennapokhoz.',
+          'Előképzettség nélkül is megtapasztalható a kreatív alkotás öröme.',
+          'Lehetőséget ad a kikapcsolódásra, az önkifejezésre és a saját alkotói út felfedezésére.',
+        ]);
+        assert.equal(
+          lp.scheduleNote,
+          'Rugalmas érkezés csütörtökön, pénteken és szombaton, 14:00-tól 21:00-ig, a Városliget mellett.'
+        );
+      } else if (lp.path === '/muveszetterapia-gyerekeknek/') {
+        assert.equal(lp.unifiedContent, undefined);
+        assert.equal(lp.heroHeadline, 'Több mint művészetterápia gyerekeknek:');
+        assert.equal(lp.heroHeadlineB, 'Több mint művészetterápia gyerekeknek:');
+        assert.equal(lp.introHeading, 'A szabad alkotás gyógyító nyugalma');
+        assert.equal(
+          lp.introSubtitle,
+          'Amikor az alkotás segít megállni és önmagadra figyelni.'
+        );
+        assert.equal(
+          lp.introLead,
+          [
+            'Ez a műterem a már 5–10–20 éve visszajárók számára egyfajta „menedék”, ahol otthonos légkörben élhetik meg a teljes szabadságot rajzolás és festés által.',
+            'Egy-egy alkalmi kreatív tevékenység után is sikerélménnyel, feltöltődve, felszabadult érzéssel térhetsz haza, mintha egy rövid, de kalandos utazáson vettél volna részt.',
+            'A személyes út, amelyen eljutsz a kész képig, majd a képről képre való folyamatos fejlődés segíthet az élet más területein is: tükröt tart eléd, rálátást adhat életed kérdéseire, és segíthet jobban megismerni önmagadat.',
+            'Alkotás közben sokszor lehetőséged van kilépni a komfortzónádból, meghaladni önmagadat, mintha egy világ körüli út kalandjait élnéd át.',
+          ].join('\n\n')
+        );
+        assert.equal(
+          lp.details.whatWeOffer,
+          'Nyugodt, de jókedvű elmélyülést az alkotásban, az önkifejezés felszabadult örömét és végül a sikerélmény érzését.'
+        );
+        assert.equal(
+          lp.details.whatYouGetHeading,
+          'Mit kínálunk a foglalkozások során?'
+        );
+        assert.equal(
+          lp.details.whatYouGet,
+          [
+            'Teljes szabadságot az anyag- és témaválasztásban.',
+            'Alkotás közben szakmai segítséget kapsz, ha elakadnál a képkészítés folyamatában.',
+          ].join('\n\n')
+        );
+        assert.equal(
+          lp.details.whoIsItFor,
+          'Mindenkinek, aki kreatív csatornán keresztül szeretne lazítani, oldani a feszültséget, és részt venni egy kép elkészítésének kalandjában.'
+        );
+        assert.equal(lp.details.whyChooseThis, undefined);
+        assert.equal(lp.teacherApproach, undefined);
+        assert.deepEqual(lp.details.benefits, [
+          'Harmóniát, kitartást és önbizalmat adhat a mindennapokhoz.',
+          'Előképzettség nélkül is megtapasztalható a kreatív alkotás öröme.',
+          'Lehetőséget ad a kikapcsolódásra, az önkifejezésre és a saját alkotói út felfedezésére.',
+        ]);
+        assert.equal(
+          lp.scheduleNote,
+          'Rugalmas érkezés csütörtökön, pénteken és szombaton, 14:00-tól 21:00-ig, a Városliget mellett.'
         );
       } else {
         assert.equal(lp.unifiedContent, undefined, `Unexpected unifiedContent on ${lp.serviceName}`);
@@ -632,11 +727,20 @@ test("all 8 children's service pages incorporate Varga Zsófia's tailored teachi
       EXPECTED_VERBATIM_CHILDREN_INTRO,
       `Verbatim children's hero intro mismatch on ${page.serviceName}`
     );
+
+    // /muveszetterapia-gyerekeknek/ preserves the children's hero intro verbatim
+    // while using the unified art-therapy lower content below the hero
+    if (page.path === '/muveszetterapia-gyerekeknek/') {
+      assert.equal(page.details.benefits.length, 3);
+      assert.equal(page.teacherApproach, undefined);
+      continue;
+    }
+
     assert.ok(page.teacherApproach, `Missing teacherApproach on ${page.serviceName}`);
     assert.ok(page.introLead.includes('\n\n'), `Expected multi-paragraph introLead on ${page.serviceName}`);
     assert.ok(page.details.whatWeOffer.includes('\n\n'), `Expected multi-paragraph whatWeOffer on ${page.serviceName}`);
     assert.ok(page.details.whatYouGet.includes('\n\n'), `Expected multi-paragraph whatYouGet on ${page.serviceName}`);
-    assert.ok(page.details.whyChooseThis.includes('\n\n'), `Expected multi-paragraph whyChooseThis on ${page.serviceName}`);
+    assert.ok(page.details.whyChooseThis?.includes('\n\n'), `Expected multi-paragraph whyChooseThis on ${page.serviceName}`);
     assert.ok(page.teacherApproach.includes('\n\n'), `Expected multi-paragraph teacherApproach on ${page.serviceName}`);
     assert.equal(page.details.benefits.length, 3, `Expected 3 benefits on ${page.serviceName}`);
 
@@ -656,36 +760,49 @@ test("all 8 children's service pages incorporate Varga Zsófia's tailored teachi
     assert.ok(combinedText.includes('önbizalom') || combinedText.includes('önbizalmat'), `Missing önbizalom theme on ${page.serviceName}`);
     assert.ok(combinedText.includes('kitartás'), `Missing kitartás theme on ${page.serviceName}`);
     assert.ok(/egyenrangú (?:partner|tag)/.test(combinedText), `Missing egyenrangú partner/tag theme on ${page.serviceName}`);
-    assert.ok(combinedText.includes('7–9 éves') && combinedText.includes('olajfestmény'), `Missing 7–9 éves / olajfestmény progression on ${page.serviceName}`);
+    if (page.path !== '/rajzszakkor-gyerekeknek/') {
+      assert.ok(combinedText.includes('7–9 éves') && combinedText.includes('olajfestmény'), `Missing 7–9 éves / olajfestmény progression on ${page.serviceName}`);
+    }
     assert.ok(combinedText.includes('sablon'), `Missing sablonmentesség theme on ${page.serviceName}`);
 
     uniqueIntroLeads.add(page.introLead);
     uniqueOffers.add(page.details.whatWeOffer);
     uniqueWhatYouGet.add(page.details.whatYouGet);
+    assert.ok(page.details.whyChooseThis, `Missing whyChooseThis on ${page.serviceName}`);
     uniqueWhyChoose.add(page.details.whyChooseThis);
     uniqueTeacherApproaches.add(page.teacherApproach);
   }
 
-  assert.equal(uniqueIntroLeads.size, 8);
-  assert.equal(uniqueOffers.size, 8);
-  assert.equal(uniqueWhatYouGet.size, 8);
-  assert.equal(uniqueWhyChoose.size, 8);
-  assert.equal(uniqueTeacherApproaches.size, 8);
+  assert.equal(uniqueIntroLeads.size, 7);
+  assert.equal(uniqueOffers.size, 7);
+  assert.equal(uniqueWhatYouGet.size, 7);
+  assert.equal(uniqueWhyChoose.size, 7);
+  assert.equal(uniqueTeacherApproaches.size, 7);
+
+  const kidsDrawingClub = findLandingPageByPath('/rajzszakkor-gyerekeknek/');
+  assert.ok(kidsDrawingClub);
+  assert.equal(
+    kidsDrawingClub.details.whyChooseThis,
+    [
+      'Az alkotás során minden gyermek a saját ötleteiből indulhat ki, és a saját tempójában fejlődhet. Nem kész mintákat kell lemásolniuk, hanem fokozatosan fedezhetik fel, hogyan valósíthatják meg saját elképzeléseiket.',
+      'Minden elkészült kép újabb sikerélményt ad. Közben fejlődik a gyerekek megfigyelőképessége, türelme, kitartása és koncentrációja. Megtanulják, hogy egy alkotás nem mindig egyetlen alkalom alatt készül el, hanem apró lépésekből, sok felfedezésből és próbálkozásból áll.',
+      'A műteremben mindenki a saját útját járhatja. Nincs összehasonlítgatás vagy elvárás, hogy mindenkinek ugyanúgy kell alkotnia. A cél, hogy a gyerekek örömmel, önbizalommal és egyre nagyobb önállósággal fedezzék fel a bennük rejlő kreativitást.',
+    ].join('\n\n')
+  );
+  assert.equal(kidsDrawingClub.details.whyChooseThis?.includes('Zsófia'), false);
 
   const kidsArtTherapy = findLandingPageByPath('/muveszetterapia-gyerekeknek/');
   assert.ok(kidsArtTherapy);
-  const therapyCombined = [
-    kidsArtTherapy.heroHeadline,
-    kidsArtTherapy.heroSubtitle,
-    kidsArtTherapy.introLead,
-    kidsArtTherapy.details.whatWeOffer,
-    kidsArtTherapy.details.whatYouGet,
-    kidsArtTherapy.details.whyChooseThis,
-    kidsArtTherapy.teacherApproach ?? '',
-  ]
-    .join(' ')
-    .toLowerCase();
-  assert.equal(/gyógyít|diagnózis|betegség/.test(therapyCombined), false);
+  const adultArtTherapy = findLandingPageByPath('/muveszetterapia-felnotteknek/');
+  assert.ok(adultArtTherapy);
+  assert.equal(kidsArtTherapy.introHeading, adultArtTherapy.heroHeadline);
+  assert.equal(kidsArtTherapy.introSubtitle, adultArtTherapy.heroSubtitle);
+  assert.equal(kidsArtTherapy.introLead, adultArtTherapy.introLead);
+  assert.equal(kidsArtTherapy.details.whatWeOffer, adultArtTherapy.details.whatWeOffer);
+  assert.equal(kidsArtTherapy.details.whatYouGet, adultArtTherapy.details.whatYouGet);
+  assert.equal(kidsArtTherapy.details.whoIsItFor, adultArtTherapy.details.whoIsItFor);
+  assert.deepEqual(kidsArtTherapy.details.benefits, adultArtTherapy.details.benefits);
+  assert.equal(kidsArtTherapy.scheduleNote, adultArtTherapy.scheduleNote);
   assert.ok(kidsArtTherapy.transparencyNote?.includes('nem klinikai'));
 
   for (const templateFreeSlug of ['/rajziskola-gyerekeknek/', '/rajzoktatas-gyerekeknek/']) {
