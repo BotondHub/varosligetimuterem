@@ -207,3 +207,61 @@ body {
   border-top: 1px solid #3e3e3e;
   margin: 1.5rem 0;
 }
+
+/* Seamless continuous right-to-left children's artwork marquee */
+@keyframes childrenArtworkMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.children-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: childrenArtworkMarquee 50s linear infinite;
+}
+
+.children-marquee-track--compact {
+  animation-duration: 35s;
+}
+
+@media (max-width: 767px) {
+  .children-marquee-track {
+    animation-duration: 38s;
+  }
+
+  .children-marquee-track--compact {
+    animation-duration: 27s;
+  }
+}
+
+.children-marquee-viewport:hover .children-marquee-track,
+.children-marquee-viewport:focus-within .children-marquee-track {
+  animation-play-state: paused;
+}
+
+.children-marquee-img,
+.gallery-exif-img {
+  image-orientation: from-image;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .children-marquee-viewport {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .children-marquee-track {
+    animation: none;
+    transform: none;
+  }
+
+  .children-marquee-duplicate,
+  .children-marquee-fade {
+    display: none;
+  }
+}

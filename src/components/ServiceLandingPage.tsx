@@ -23,6 +23,7 @@ import { trackMetaLead } from '../utils/metaPixel';
 import { InquirySubmitError, submitInquiryForm } from '../utils/inquiryClient';
 import { LandingHeader } from './LandingHeader';
 import { LightboxModal } from './LightboxModal';
+import { ChildrenArtworkMarquee } from './ChildrenArtworkMarquee';
 import type { InquirySuccessPayload } from './InquiryForm';
 import { resolveMediaUrl } from '../utils/mediaResolver';
 
@@ -440,6 +441,25 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
                 </div>
               )}
             </div>
+
+            {page.childrenArtworkMarquee &&
+              page.childrenArtworkMarquee.length > 0 && (
+                <ChildrenArtworkMarquee
+                  images={page.childrenArtworkMarquee}
+                  serviceName={page.serviceName}
+                />
+              )}
+
+            {page.artTherapyArtworkMarquee &&
+              page.artTherapyArtworkMarquee.length > 0 && (
+                <ChildrenArtworkMarquee
+                  images={page.artTherapyArtworkMarquee}
+                  serviceName={page.serviceName}
+                  galleryLabel={`${page.serviceName} – műtermi alkotások galériája`}
+                  itemAltPrefix="műtermi alkotás"
+                  compact
+                />
+              )}
 
             {page.teacherApproach && (
               <div className="bg-[#f7fafc] border border-[#1283c0]/20 border-l-4 border-l-[#0ea5b8] p-6 md:p-7 space-y-3">

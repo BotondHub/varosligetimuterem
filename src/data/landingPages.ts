@@ -37,6 +37,8 @@ export interface LandingPageData {
   introSubtitle?: string;
   introLead: string;
   details: ServiceDetailBlock;
+  childrenArtworkMarquee?: readonly string[];
+  artTherapyArtworkMarquee?: readonly string[];
   teacherApproach?: string;
   scheduleNote?: string;
   transparencyNote?: string;
@@ -161,6 +163,29 @@ export const CHILDREN_UNIFIED_WHY_CHOOSE_THIS = [
   'A műteremben mindenki a saját útját járhatja. Nincs összehasonlítgatás vagy elvárás, hogy mindenkinek ugyanúgy kell alkotnia. A cél, hogy a gyerekek örömmel, önbizalommal és egyre nagyobb önállósággal fedezzék fel a bennük rejlő kreativitást.',
 ].join('\n\n');
 
+export const CHILDREN_ARTWORK_MARQUEE_IMAGES: readonly string[] = [
+  '/wp-content/uploads/2024/01/20200228_192844.jpg',
+  '/wp-content/uploads/2024/01/20200229_184940.jpg',
+  '/wp-content/uploads/2024/01/20210423_195825.jpg',
+  '/wp-content/uploads/2024/01/20230602_162535.JPG',
+  '/wp-content/uploads/2024/01/20230609_152059.JPG',
+  '/wp-content/uploads/2024/01/20230708_174534.jpg',
+  '/wp-content/uploads/2024/01/IMG_20170811_161814.jpg',
+  '/wp-content/uploads/2024/01/IMG_20260417_152438.jpg',
+  '/wp-content/uploads/2024/01/IMG_20261106_175358.jpg',
+  '/wp-content/uploads/2024/01/IMG_20261121_180530.jpg',
+];
+
+export const ART_THERAPY_MARQUEE_IMAGES: readonly string[] = [
+  '/wp-content/uploads/2024/01/20180224_204330.jpg',
+  '/wp-content/uploads/2024/01/20190621_163638.jpg',
+  '/wp-content/uploads/2024/01/IMG_20260710_163251.jpg',
+  '/wp-content/uploads/2024/01/IMG_20261010_201718.jpg',
+  '/wp-content/uploads/2024/01/IMG_20261010_201813.jpg',
+  '/wp-content/uploads/2024/01/IMG_20261106_173148.jpg',
+  '/wp-content/uploads/2024/01/IMG_20261210_171538.jpg',
+];
+
 const CHILDREN_SHARED_INTRO_LEAD = [
   'A mai világban napról napra fontosabbá válik, hogy a gyerekek megőrizzék a bennük rejlő kreativitást. Nálunk az iskolai keretek helyett a szabadság adja az alapot: a foglalkozások önálló feladatválasztással indulnak, így mindenki azon dolgozhat, ami valóban érdekli.',
   'A gyerekek fantáziájára bízzuk az alkotás irányát, miközben a különböző korosztályokkal közös műtermi életben személyes, lépésről lépésre haladó szakmai segítséget kapnak.',
@@ -243,12 +268,13 @@ export const LANDING_PAGES: LandingPageData[] = [
     heroHeadlineB: formatChildrenHeroHeadline('Rajzszakkör gyerekeknek'),
     heroSubtitle: CHILDREN_HERO_INTRO_TEXT,
     heroImage: '/wp-content/uploads/2024/01/1920w_1080h_7-1.jpg',
-    sectionImage: '/wp-content/uploads/2024/01/1137.jpg',
+    sectionImage: '/wp-content/uploads/2024/01/20230602_162535.JPG',
     ctaLabel: 'ÉRDEKEL A FOGLALKOZÁS',
     ctaLabelB: 'SZERETNÉK ÉRDEKLŐDNI',
     introHeading: 'Mit ad a rajzszakkör gyerekeknek a nyitott műteremben?',
     introLead: CHILDREN_SHARED_INTRO_LEAD,
     details: CHILDREN_SHARED_DETAILS,
+    childrenArtworkMarquee: CHILDREN_ARTWORK_MARQUEE_IMAGES,
     teacherApproach: CHILDREN_SHARED_TEACHER_APPROACH,
     transparencyNote: CHILDREN_SHARED_TRANSPARENCY_NOTE,
     trustGallery: [
@@ -300,6 +326,7 @@ export const LANDING_PAGES: LandingPageData[] = [
         'Lehetőséget ad a kikapcsolódásra, az önkifejezésre és a saját alkotói út felfedezésére.',
       ],
     },
+    childrenArtworkMarquee: CHILDREN_ARTWORK_MARQUEE_IMAGES,
     scheduleNote:
       'Rugalmas érkezés csütörtökön, pénteken és szombaton, 14:00-tól 21:00-ig, a Városliget mellett.',
     transparencyNote:
@@ -443,12 +470,13 @@ export const LANDING_PAGES: LandingPageData[] = [
     heroHeadlineB: formatChildrenHeroHeadline('Jobb agyféltekés rajztanfolyam gyerekeknek'),
     heroSubtitle: CHILDREN_HERO_INTRO_TEXT,
     heroImage: '/wp-content/uploads/2024/01/1920w_1080h_7-1.jpg',
-    sectionImage: '/wp-content/uploads/2024/01/1175.jpg',
+    sectionImage: '/wp-content/uploads/2024/01/20230609_152059.JPG',
     ctaLabel: 'ÉRDEKEL A FOGLALKOZÁS',
     ctaLabelB: 'KÉREK TOVÁBBI INFORMÁCIÓT',
     introHeading: 'Mit ad a jobb agyféltekés rajztanfolyam gyerekeknek a nyitott műteremben?',
     introLead: CHILDREN_SHARED_INTRO_LEAD,
     details: CHILDREN_SHARED_DETAILS,
+    childrenArtworkMarquee: CHILDREN_ARTWORK_MARQUEE_IMAGES,
     teacherApproach: CHILDREN_SHARED_TEACHER_APPROACH,
     transparencyNote: CHILDREN_SHARED_TRANSPARENCY_NOTE,
     trustGallery: [
@@ -651,12 +679,13 @@ export const LANDING_PAGES: LandingPageData[] = [
     heroHeadlineB: formatChildrenHeroHeadline('Rajztanfolyam gyerekeknek'),
     heroSubtitle: CHILDREN_HERO_INTRO_TEXT,
     heroImage: '/wp-content/uploads/2024/01/1920w_1080h_7-1.jpg',
-    sectionImage: '/wp-content/uploads/2024/01/3.jpg',
+    sectionImage: '/wp-content/uploads/2024/01/20230602_162535.JPG',
     ctaLabel: 'ÉRDEKEL A FOGLALKOZÁS',
     ctaLabelB: 'SZERETNÉK JELENTKEZNI',
     introHeading: 'Mit ad a rajztanfolyam gyerekeknek a nyitott műteremben?',
     introLead: CHILDREN_SHARED_INTRO_LEAD,
     details: CHILDREN_SHARED_DETAILS,
+    childrenArtworkMarquee: CHILDREN_ARTWORK_MARQUEE_IMAGES,
     teacherApproach: CHILDREN_SHARED_TEACHER_APPROACH,
     transparencyNote: CHILDREN_SHARED_TRANSPARENCY_NOTE,
     trustGallery: [
@@ -800,6 +829,7 @@ export const LANDING_PAGES: LandingPageData[] = [
         'Lehetőséget ad a kikapcsolódásra, az önkifejezésre és a saját alkotói út felfedezésére.',
       ],
     },
+    artTherapyArtworkMarquee: ART_THERAPY_MARQUEE_IMAGES,
     scheduleNote:
       'Rugalmas érkezés csütörtökön, pénteken és szombaton, 14:00-tól 21:00-ig, a Városliget mellett.',
     transparencyNote:
@@ -826,12 +856,13 @@ export const LANDING_PAGES: LandingPageData[] = [
     heroHeadlineB: formatChildrenHeroHeadline('Rajztanítás gyerekeknek'),
     heroSubtitle: CHILDREN_HERO_INTRO_TEXT,
     heroImage: '/wp-content/uploads/2024/01/1920w_1080h_7-1.jpg',
-    sectionImage: '/wp-content/uploads/2024/01/1137.jpg',
+    sectionImage: '/wp-content/uploads/2024/01/20230602_162535.JPG',
     ctaLabel: 'ÉRDEKEL A FOGLALKOZÁS',
     ctaLabelB: 'SZERETNÉK JELENTKEZNI',
     introHeading: 'Mit ad a rajztanítás gyerekeknek a nyitott műteremben?',
     introLead: CHILDREN_SHARED_INTRO_LEAD,
     details: CHILDREN_SHARED_DETAILS,
+    childrenArtworkMarquee: CHILDREN_ARTWORK_MARQUEE_IMAGES,
     teacherApproach: CHILDREN_SHARED_TEACHER_APPROACH,
     transparencyNote: CHILDREN_SHARED_TRANSPARENCY_NOTE,
     trustGallery: [
@@ -883,6 +914,7 @@ export const LANDING_PAGES: LandingPageData[] = [
         'Rugalmas érkezés csütörtökön, pénteken és szombaton 14:00 és 21:00 között, a Városliget mellett.',
       ],
     },
+    artTherapyArtworkMarquee: ART_THERAPY_MARQUEE_IMAGES,
     transparencyNote:
       'Fontos szakmai tájékoztatás: a Városligeti Nyitott Műterem nem egészségügyi vagy klinikai pszichoterápiás művészetterápiás rendelő, hanem festőművész-rajztanár által vezetett szabadiskola, amely az alkotás természetes feszültségoldó hatására épít.',
     trustGallery: [
@@ -1076,6 +1108,7 @@ export const LANDING_PAGES: LandingPageData[] = [
         'Minden szükséges rajz- és festőeszköz helyben rendelkezésre áll.',
       ],
     },
+    childrenArtworkMarquee: CHILDREN_ARTWORK_MARQUEE_IMAGES,
     teacherApproach: [
       'A gyerekeket a műterem egyenrangú partnereiként kezeljük: véleményük és hozzászólásaik épp olyan értékesek, mint a felnőtteké.',
       'Minden diktátum és merev elvárás nélkül arra törekszünk, hogy a saját tempójukban, saját örömükre alkossanak és fejlődjenek.',
@@ -1139,6 +1172,7 @@ export const LANDING_PAGES: LandingPageData[] = [
     introHeading: 'Mit ad a rajziskola gyerekeknek a nyitott műteremben?',
     introLead: CHILDREN_SHARED_INTRO_LEAD,
     details: CHILDREN_SHARED_DETAILS,
+    childrenArtworkMarquee: CHILDREN_ARTWORK_MARQUEE_IMAGES,
     teacherApproach: CHILDREN_SHARED_TEACHER_APPROACH,
     transparencyNote: CHILDREN_SHARED_TRANSPARENCY_NOTE,
     trustGallery: [
@@ -1192,6 +1226,7 @@ export const LANDING_PAGES: LandingPageData[] = [
         'Támogató, teázgatós és elfogadó műtermi közeg Budapest XIV. kerületében.',
       ],
     },
+    childrenArtworkMarquee: CHILDREN_ARTWORK_MARQUEE_IMAGES,
     teacherApproach: [
       'A gyerekeket a műteremben egyenrangú partnerként kezeljük: ugyanolyan fontos részei a közösségnek, mint a felnőttek, és nyitott szívvel fogadjuk véleményüket, hozzászólásaikat.',
       'Diktátumok és merev elvárások nélkül segítjük a folyamatos fejlődést, mert hisszük, hogy a legszebb munkák belső örömből születnek.',

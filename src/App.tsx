@@ -313,6 +313,13 @@ export default function App() {
           <GenericContentPage
             contentHtml={matchedPage.contentHtml}
             gallery={matchedPage.gallery}
+            galleryVariant={
+              matchedPage.path === '/rajziskola-kepekben/' ||
+              matchedPage.path === '/festmenyek-grafikak/' ||
+              matchedPage.path === '/alkotasok/falfestmenyek-faldekoraciok/'
+                ? 'pinterest'
+                : 'masonry'
+            }
             onNavigate={navigate}
           />
         </>
@@ -339,7 +346,12 @@ export default function App() {
               matchedPost.path === '/bemutatkozas/hogyan-kezdunk/' ||
               matchedPost.path === '/en/instruction/how-do-we-start/'
                 ? 'grid5'
-                : 'masonry'
+                : matchedPost.path === '/bemutatkozas/anyagok-eszkozok/'
+                  ? 'grid2'
+                  : matchedPost.path === '/bemutatkozas/kiket-var-a-muterem/' ||
+                      matchedPost.path === '/bemutatkozas/mi-tortenik-a-muteremben/'
+                    ? 'pinterest'
+                    : 'masonry'
             }
             featuredImage={matchedPost.featuredImage}
             title={matchedPost.title}

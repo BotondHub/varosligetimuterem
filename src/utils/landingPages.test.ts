@@ -12,6 +12,8 @@ import {
   serviceNameToSlugPath,
 } from '../data/landingPages';
 import { normalizePath } from './siteRouter';
+import { distributeMasonryColumns } from './masonryLayout';
+import type { GalleryImage } from '../types/site';
 
 const EXPECTED_FINAL_28_SERVICES = [
   'Rajztanfolyam felnőtteknek',
@@ -540,7 +542,13 @@ function assertValidDiskImage(rel: string, context: string) {
 
 test('every image referenced across all 28 landing pages, siteData (including HTML), and components exists as a valid image on disk', () => {
   for (const lp of LANDING_PAGES) {
-    const imgs = [lp.heroImage, lp.sectionImage, ...lp.trustGallery.map((g) => g.src)];
+    const imgs = [
+      lp.heroImage,
+      lp.sectionImage,
+      ...lp.trustGallery.map((g) => g.src),
+      ...(lp.childrenArtworkMarquee ?? []),
+      ...(lp.artTherapyArtworkMarquee ?? []),
+    ];
     for (const rel of imgs) {
       assertValidDiskImage(rel, `landing page ${lp.path}`);
     }
@@ -596,9 +604,23 @@ test('every image referenced across all 28 landing pages, siteData (including HT
 
   assert.ok(postsByPath.get('/bemutatkozas/idobeni-kotetlenseg/')?.contentHtml.includes('/wp-content/uploads/2024/01/24.jpg'));
   assert.ok(postsByPath.get('/en/instruction/no-strict-timetable/')?.contentHtml.includes('/wp-content/uploads/2024/01/24.jpg'));
-  assert.equal(postsByPath.get('/bemutatkozas/mi-tortenik-a-muteremben/')?.gallery.length, 3);
+  assert.equal(postsByPath.get('/bemutatkozas/mi-tortenik-a-muteremben/')?.gallery.length, 18);
   assert.equal(postsByPath.get('/en/instruction/what-is-happening-in-the-studio/')?.gallery.length, 3);
-  assert.equal(postsByPath.get('/bemutatkozas/hogyan-kezdunk/')?.gallery.length, 10);
+  const hogyanKezdunkPost = postsByPath.get('/bemutatkozas/hogyan-kezdunk/');
+  assert.ok(hogyanKezdunkPost);
+  assert.equal(hogyanKezdunkPost.gallery.length, 10);
+  assert.equal(hogyanKezdunkPost.contentHtml.includes('sanyi1.jpg'), false);
+  assert.equal(hogyanKezdunkPost.contentHtml.includes('sanyi2.jpg'), false);
+  assert.equal(hogyanKezdunkPost.contentHtml.includes('Sanyi drapéria'), false);
+  assert.equal(hogyanKezdunkPost.contentHtml.includes('Sanyi festménye'), false);
+  assert.equal(hogyanKezdunkPost.contentHtml.includes('kb-row-layout-id100_082633-2d'), false);
+  assert.ok(
+    hogyanKezdunkPost.contentHtml.includes('/wp-content/uploads/2024/01/45.jpg') &&
+      hogyanKezdunkPost.contentHtml.includes('/wp-content/uploads/2024/01/44.jpg') &&
+      hogyanKezdunkPost.contentHtml.includes(
+        'MINDEN EMBER MÁSHOGY LÁT, MÁSHOGY RAJZOL, MÁS TECHNIKÁT ALAKÍT KI'
+      )
+  );
   assert.equal(postsByPath.get('/en/instruction/how-do-we-start/')?.gallery.length, 10);
   assert.ok(postsByPath.get('/bemutatkozas/rajzfelveteli-elokeszites/')?.contentHtml.includes('/wp-content/uploads/2024/01/76.jpg'));
   assert.ok(postsByPath.get('/en/instruction/preparing-for-a-drawing-entrance-examination/')?.contentHtml.includes('/wp-content/uploads/2024/01/76.jpg'));
@@ -610,8 +632,40 @@ test('every image referenced across all 28 landing pages, siteData (including HT
   assert.equal(byPath.get('/en/arts/paintings-graphics/')?.gallery.length, 142);
   assert.equal(postsByPath.get('/alkotasok/fabri-krisztian/')?.featuredImage, '/wp-content/uploads/2024/01/artist_350w_500h_6.jpg');
   assert.equal(postsByPath.get('/alkotasok/rakoczi-andras/')?.featuredImage, '/wp-content/uploads/2024/01/1122.webp');
-  const kiketGallery = postsByPath.get('/bemutatkozas/kiket-var-a-muterem/')?.gallery ?? [];
-  assert.equal(kiketGallery.length, 25);
+  const kiketPost = postsByPath.get('/bemutatkozas/kiket-var-a-muterem/');
+  assert.ok(kiketPost);
+  assert.ok(
+    kiketPost.contentHtml.includes('Várunk mindenkit, aki kreatív időtöltésre') &&
+      kiketPost.contentHtml.includes('/wp-content/uploads/2024/01/81.jpg'),
+    'Top intro copy and main photo 81.jpg must remain intact on /bemutatkozas/kiket-var-a-muterem/'
+  );
+  const kiketGallery: GalleryImage[] = kiketPost.gallery ?? [];
+  assert.equal(kiketGallery.length, 66);
+  assert.equal(
+    new Set(kiketGallery.map((img) => img.thumb)).size,
+    66,
+    'Gallery on /bemutatkozas/kiket-var-a-muterem/ must not contain duplicate images'
+  );
+  assert.deepEqual(
+    kiketGallery.slice(0, 6).map((img) => img.thumb),
+    [
+      '/wp-content/uploads/2024/01/IMG_20261106_173148.jpg',
+      '/wp-content/uploads/2024/01/IMG_20261113_193244.jpg',
+      '/wp-content/uploads/2024/01/IMG_20261120_174557.jpg',
+      '/wp-content/uploads/2024/01/IMG_20261120_174649.jpg',
+      '/wp-content/uploads/2024/01/IMG_20261128_173543.jpg',
+      '/wp-content/uploads/2024/01/P1030089.JPG',
+    ]
+  );
+  assert.deepEqual(
+    kiketGallery.slice(39, 43).map((img) => img.thumb),
+    [
+      '/wp-content/uploads/2024/01/IMG_20260911_144950.jpg',
+      '/wp-content/uploads/2024/01/IMG_20261010_201718.jpg',
+      '/wp-content/uploads/2024/01/83.jpg',
+      '/wp-content/uploads/2024/01/1.webp',
+    ]
+  );
   assert.deepEqual(
     kiketGallery.slice(-3).map((img) => img.thumb),
     [
@@ -620,6 +674,251 @@ test('every image referenced across all 28 landing pages, siteData (including HT
       '/wp-content/uploads/2024/01/kkvamt1.jpg',
     ]
   );
+  const appSrc = fs.readFileSync(path.join(process.cwd(), 'src/App.tsx'), 'utf8');
+  assert.ok(
+    appSrc.includes("matchedPost.path === '/bemutatkozas/kiket-var-a-muterem/'") &&
+      appSrc.includes("'pinterest'"),
+    'App.tsx must use pinterest masonry variant exclusively for /bemutatkozas/kiket-var-a-muterem/'
+  );
+  const masonrySrc = fs.readFileSync(
+    path.join(process.cwd(), 'src/components/MasonryGallery.tsx'),
+    'utf8'
+  );
+  assert.ok(
+    masonrySrc.includes('flex items-start gap-3 w-full max-w-full') &&
+      masonrySrc.includes('flex-1 min-w-0 flex flex-col gap-3'),
+    'MasonryGallery pinterest variant must use uniform gap-3 flex columns for gap-free masonry packing'
+  );
+  for (const item of kiketGallery) {
+    assert.ok(
+      typeof item.width === 'number' &&
+        item.width > 0 &&
+        typeof item.height === 'number' &&
+        item.height > 0,
+      `Missing EXIF-corrected width/height on ${item.thumb}`
+    );
+  }
+  for (const colCount of [2, 3, 4]) {
+    const packed = distributeMasonryColumns(kiketGallery, colCount);
+    assert.equal(packed.length, colCount);
+    const placedIndices = packed.flat().map((entry) => entry.index);
+    assert.equal(placedIndices.length, 66);
+    assert.equal(new Set(placedIndices).size, 66);
+    // Top row preserves exact left-to-right order of the first N newly added images
+    for (let c = 0; c < colCount; c++) {
+      assert.equal(packed[c][0].index, c);
+    }
+    const colHeights = packed.map((col) =>
+      col.reduce((sum, { img }) => sum + (img.height! / img.width!) + 0.04, 0)
+    );
+    const spread = Math.max(...colHeights) - Math.min(...colHeights);
+    assert.ok(
+      spread < 1.8,
+      `Expected tightly balanced ${colCount}-column Pinterest masonry (spread=${spread.toFixed(2)})`
+    );
+  }
+
+  const miTortenikPost = postsByPath.get('/bemutatkozas/mi-tortenik-a-muteremben/');
+  assert.ok(miTortenikPost);
+  assert.ok(
+    miTortenikPost.contentHtml.includes('Itt a KELL szó ismeretlen!') &&
+      miTortenikPost.contentHtml.includes('/wp-content/uploads/2024/01/64.jpg'),
+    'Top intro copy and main photo 64.jpg must remain intact on /bemutatkozas/mi-tortenik-a-muteremben/'
+  );
+  const miTortenikGallery: GalleryImage[] = miTortenikPost.gallery ?? [];
+  assert.equal(miTortenikGallery.length, 18);
+  assert.equal(
+    new Set(miTortenikGallery.map((img) => img.thumb)).size,
+    18,
+    'Gallery on /bemutatkozas/mi-tortenik-a-muteremben/ must not contain duplicate images'
+  );
+  assert.deepEqual(
+    miTortenikGallery.map((img) => img.thumb),
+    [
+      '/wp-content/uploads/2024/01/20180427_174737.jpg',
+      '/wp-content/uploads/2024/01/20180504_175754.jpg',
+      '/wp-content/uploads/2024/01/20180511_162229.jpg',
+      '/wp-content/uploads/2024/01/20180616_172237.jpg',
+      '/wp-content/uploads/2024/01/20200228_192830.jpg',
+      '/wp-content/uploads/2024/01/20210128_161937.jpg',
+      '/wp-content/uploads/2024/01/20210219_165735.jpg',
+      '/wp-content/uploads/2024/01/IMG_20170727_184444.jpg',
+      '/wp-content/uploads/2024/01/IMG_20170804_184115.jpg',
+      '/wp-content/uploads/2024/01/IMG_20170804_200838.jpg',
+      '/wp-content/uploads/2024/01/IMG_20170804_200910.jpg',
+      '/wp-content/uploads/2024/01/IMG_20170810_215116.jpg',
+      '/wp-content/uploads/2024/01/IMG_20260710_163300.jpg',
+      '/wp-content/uploads/2024/01/IMG_20260917_155256.jpg',
+      '/wp-content/uploads/2024/01/IMG_20261120_174621.jpg',
+      '/wp-content/uploads/2024/01/65.jpg',
+      '/wp-content/uploads/2024/01/68.jpg',
+      '/wp-content/uploads/2024/01/69.jpg',
+    ]
+  );
+  assert.ok(
+    appSrc.includes("matchedPost.path === '/bemutatkozas/mi-tortenik-a-muteremben/'"),
+    'App.tsx must use pinterest masonry variant on /bemutatkozas/mi-tortenik-a-muteremben/'
+  );
+  for (const item of miTortenikGallery) {
+    assert.ok(
+      typeof item.width === 'number' &&
+        item.width > 0 &&
+        typeof item.height === 'number' &&
+        item.height > 0,
+      `Missing EXIF-corrected width/height on ${item.thumb}`
+    );
+  }
+  for (const colCount of [2, 3, 4]) {
+    const packed = distributeMasonryColumns(miTortenikGallery, colCount);
+    assert.equal(packed.length, colCount);
+    assert.equal(packed.flat().length, 18);
+    for (let c = 0; c < colCount; c++) {
+      assert.equal(packed[c][0].index, c);
+    }
+  }
+
+  const anyagokPost = postsByPath.get('/bemutatkozas/anyagok-eszkozok/');
+  assert.ok(anyagokPost);
+  assert.ok(
+    anyagokPost.contentHtml.includes('A műteremben minden anyag és eszköz megtalálható.') &&
+      anyagokPost.contentHtml.includes('/wp-content/uploads/2024/01/25.jpg'),
+    'Top intro copy and main photo 25.jpg must remain intact on /bemutatkozas/anyagok-eszkozok/'
+  );
+  assert.deepEqual(
+    (anyagokPost.gallery ?? []).map((img) => img.thumb),
+    [
+      '/wp-content/uploads/2024/01/27.jpg',
+      '/wp-content/uploads/2024/01/20210708_153252.jpg',
+    ]
+  );
+  assert.ok(
+    appSrc.includes("matchedPost.path === '/bemutatkozas/anyagok-eszkozok/'") &&
+      appSrc.includes("'grid2'"),
+    'App.tsx must use grid2 layout exclusively on /bemutatkozas/anyagok-eszkozok/'
+  );
+
+  const rajziskolaKepekben = byPath.get('/rajziskola-kepekben/');
+  assert.ok(rajziskolaKepekben);
+  const rajziskolaGallery: GalleryImage[] = rajziskolaKepekben.gallery ?? [];
+  assert.equal(rajziskolaGallery.length, 41);
+  assert.ok(
+    appSrc.includes("matchedPage.path === '/rajziskola-kepekben/'"),
+    'App.tsx must use pinterest masonry variant on /rajziskola-kepekben/'
+  );
+  for (const item of rajziskolaGallery) {
+    assert.ok(
+      typeof item.width === 'number' &&
+        item.width > 0 &&
+        typeof item.height === 'number' &&
+        item.height > 0,
+      `Missing EXIF-corrected width/height on /rajziskola-kepekben/ image ${item.thumb}`
+    );
+  }
+  for (const colCount of [2, 3, 4]) {
+    const packed = distributeMasonryColumns(rajziskolaGallery, colCount);
+    assert.equal(packed.length, colCount);
+    assert.equal(packed.flat().length, 41);
+    for (let c = 0; c < colCount; c++) {
+      assert.equal(packed[c][0].index, c);
+    }
+    const colHeights = packed.map((col) =>
+      col.reduce((sum, { img }) => sum + (img.height! / img.width!) + 0.04, 0)
+    );
+    const spread = Math.max(...colHeights) - Math.min(...colHeights);
+    assert.ok(
+      spread < 1.8,
+      `Expected tightly balanced ${colCount}-column Pinterest masonry on /rajziskola-kepekben/ (spread=${spread.toFixed(2)})`
+    );
+  }
+
+  const festmenyekPage = byPath.get('/festmenyek-grafikak/');
+  assert.ok(festmenyekPage);
+  const festmenyekGallery: GalleryImage[] = festmenyekPage.gallery ?? [];
+  assert.equal(festmenyekGallery.length, 142);
+  assert.deepEqual(
+    festmenyekGallery.slice(0, 8).map((img) => img.thumb),
+    [
+      '/wp-content/uploads/2024/01/1330.jpg',
+      '/wp-content/uploads/2024/01/1456.jpg',
+      '/wp-content/uploads/2024/01/230.jpg',
+      '/wp-content/uploads/2024/01/229.jpg',
+      '/wp-content/uploads/2024/01/228.jpg',
+      '/wp-content/uploads/2024/01/227.jpg',
+      '/wp-content/uploads/2024/01/226.jpg',
+      '/wp-content/uploads/2024/01/225.jpg',
+    ]
+  );
+  for (const item of festmenyekGallery) {
+    assert.ok(
+      typeof item.width === 'number' &&
+        item.width > 0 &&
+        typeof item.height === 'number' &&
+        item.height > 0,
+      `Missing width/height on /festmenyek-grafikak/ image ${item.thumb}`
+    );
+  }
+  assert.ok(
+    appSrc.includes("matchedPage.path === '/festmenyek-grafikak/'") &&
+      appSrc.includes("'pinterest'"),
+    'App.tsx must use pinterest masonry layout on /festmenyek-grafikak/'
+  );
+  for (const colCount of [2, 3, 4]) {
+    const packed = distributeMasonryColumns(festmenyekGallery, colCount);
+    assert.equal(packed.length, colCount);
+    assert.equal(packed.flat().length, 142);
+    for (let c = 0; c < colCount; c++) {
+      assert.equal(packed[c][0].index, c);
+    }
+    const colHeights = packed.map((col) =>
+      col.reduce((sum, { img }) => sum + (img.height! / img.width!) + 0.04, 0)
+    );
+    const spread = Math.max(...colHeights) - Math.min(...colHeights);
+    assert.ok(
+      spread < 1.5,
+      `Expected tightly balanced ${colCount}-column Pinterest masonry on /festmenyek-grafikak/ (spread=${spread.toFixed(2)})`
+    );
+  }
+
+  const falfestmenyekPage = byPath.get('/alkotasok/falfestmenyek-faldekoraciok/');
+  assert.ok(falfestmenyekPage);
+  const falfestmenyekGallery: GalleryImage[] = falfestmenyekPage.gallery ?? [];
+  assert.equal(falfestmenyekGallery.length, 48);
+  assert.equal(
+    new Set(falfestmenyekGallery.map((img) => img.thumb)).size,
+    48,
+    'Expected 48 unique images on /alkotasok/falfestmenyek-faldekoraciok/'
+  );
+  for (const item of falfestmenyekGallery) {
+    assert.ok(
+      typeof item.width === 'number' &&
+        item.width > 0 &&
+        typeof item.height === 'number' &&
+        item.height > 0,
+      `Missing width/height on /alkotasok/falfestmenyek-faldekoraciok/ image ${item.thumb}`
+    );
+  }
+  assert.ok(
+    appSrc.includes("matchedPage.path === '/alkotasok/falfestmenyek-faldekoraciok/'") &&
+      appSrc.includes("'pinterest'"),
+    'App.tsx must use pinterest masonry layout on /alkotasok/falfestmenyek-faldekoraciok/'
+  );
+  for (const colCount of [2, 3, 4]) {
+    const packed = distributeMasonryColumns(falfestmenyekGallery, colCount);
+    assert.equal(packed.length, colCount);
+    assert.equal(packed.flat().length, 48);
+    assert.equal(new Set(packed.flat().map((entry) => entry.index)).size, 48);
+    for (let c = 0; c < colCount; c++) {
+      assert.equal(packed[c][0].index, c);
+    }
+    const colHeights = packed.map((col) =>
+      col.reduce((sum, { img }) => sum + (img.height! / img.width!) + 0.04, 0)
+    );
+    const spread = Math.max(...colHeights) - Math.min(...colHeights);
+    assert.ok(
+      spread < 1.5,
+      `Expected tightly balanced ${colCount}-column Pinterest masonry on /alkotasok/falfestmenyek-faldekoraciok/ (spread=${spread.toFixed(2)})`
+    );
+  }
 });
 
 test('findLandingPageByPath normalizes missing slashes, redirects legacy routes, and selects A/B variants', () => {
@@ -745,9 +1044,44 @@ test("all 8 children's service pages incorporate Varga Zsófia's tailored teachi
 
   const nonChildrenPages = LANDING_PAGES.filter((lp) => !childrenSet.has(lp.serviceName));
   assert.equal(nonChildrenPages.length, 20);
+  const EXPECTED_CHILDREN_MARQUEE = [
+    '/wp-content/uploads/2024/01/20200228_192844.jpg',
+    '/wp-content/uploads/2024/01/20200229_184940.jpg',
+    '/wp-content/uploads/2024/01/20210423_195825.jpg',
+    '/wp-content/uploads/2024/01/20230602_162535.JPG',
+    '/wp-content/uploads/2024/01/20230609_152059.JPG',
+    '/wp-content/uploads/2024/01/20230708_174534.jpg',
+    '/wp-content/uploads/2024/01/IMG_20170811_161814.jpg',
+    '/wp-content/uploads/2024/01/IMG_20260417_152438.jpg',
+    '/wp-content/uploads/2024/01/IMG_20261106_175358.jpg',
+    '/wp-content/uploads/2024/01/IMG_20261121_180530.jpg',
+  ];
+
   for (const page of nonChildrenPages) {
     assert.equal(page.teacherApproach, undefined, `Unexpected teacherApproach on ${page.serviceName}`);
+    assert.equal(
+      page.childrenArtworkMarquee,
+      undefined,
+      `Unexpected childrenArtworkMarquee on non-children page ${page.serviceName}`
+    );
   }
+
+  for (const page of childrenPages) {
+    assert.deepEqual(
+      page.childrenArtworkMarquee,
+      EXPECTED_CHILDREN_MARQUEE,
+      `childrenArtworkMarquee mismatch on ${page.serviceName}`
+    );
+  }
+
+  const landingSrc = fs.readFileSync(
+    path.join(process.cwd(), 'src/components/ServiceLandingPage.tsx'),
+    'utf8'
+  );
+  const whatYouGetIdx = landingSrc.indexOf('Mit kapsz a foglalkozások során?');
+  const marqueeIdx = landingSrc.indexOf('<ChildrenArtworkMarquee');
+  const teacherApproachIdx = landingSrc.indexOf('A tanár szemlélete');
+  assert.ok(whatYouGetIdx > 0 && marqueeIdx > whatYouGetIdx && teacherApproachIdx > marqueeIdx, 'ChildrenArtworkMarquee must be placed between Mit kapsz a foglalkozások során? and A tanár szemlélete');
 
   const uniqueIntroLeads = new Set<string>();
   const uniqueOffers = new Set<string>();
@@ -871,6 +1205,29 @@ test("all 8 children's service pages incorporate Varga Zsófia's tailored teachi
     assert.equal(targetPage.transparencyNote, kidsDrawingClub.transparencyNote);
   }
 
+  for (const slug of [
+    '/rajzszakkor-gyerekeknek/',
+    '/rajztanitas-gyerekeknek/',
+    '/rajztanfolyam-gyerekeknek/',
+  ]) {
+    const found = findLandingPageByPath(slug);
+    assert.ok(found, `Missing page ${slug}`);
+    assert.equal(
+      found.sectionImage,
+      '/wp-content/uploads/2024/01/20230602_162535.JPG',
+      `Expected updated sectionImage on ${slug}`
+    );
+  }
+
+  const kidsRightBrain = findLandingPageByPath(
+    '/jobb-agyfeltekes-rajztanfolyam-gyerekeknek/'
+  );
+  assert.ok(kidsRightBrain);
+  assert.equal(
+    kidsRightBrain.sectionImage,
+    '/wp-content/uploads/2024/01/20230609_152059.JPG'
+  );
+
   const kidsArtTherapy = findLandingPageByPath('/muveszetterapia-gyerekeknek/');
   assert.ok(kidsArtTherapy);
   const adultArtTherapy = findLandingPageByPath('/muveszetterapia-felnotteknek/');
@@ -897,4 +1254,60 @@ test("all 8 children's service pages incorporate Varga Zsófia's tailored teachi
     'Missing own-pace statement on /rajzoktatas-gyerekeknek/'
   );
 });
+
+test('art therapy marquee with exact 7 photos appears exclusively on Művészetterápia Budapest and Művészetterápia felnőtteknek between what-you-get and benefits', () => {
+  const EXPECTED_ART_THERAPY_MARQUEE = [
+    '/wp-content/uploads/2024/01/20180224_204330.jpg',
+    '/wp-content/uploads/2024/01/20190621_163638.jpg',
+    '/wp-content/uploads/2024/01/IMG_20260710_163251.jpg',
+    '/wp-content/uploads/2024/01/IMG_20261010_201718.jpg',
+    '/wp-content/uploads/2024/01/IMG_20261010_201813.jpg',
+    '/wp-content/uploads/2024/01/IMG_20261106_173148.jpg',
+    '/wp-content/uploads/2024/01/IMG_20261210_171538.jpg',
+  ];
+
+  const targetPaths = new Set([
+    '/muveszetterapia-budapest/',
+    '/muveszetterapia-felnotteknek/',
+  ]);
+
+  let matchedCount = 0;
+  for (const lp of LANDING_PAGES) {
+    if (targetPaths.has(lp.path)) {
+      matchedCount++;
+      assert.deepEqual(
+        lp.artTherapyArtworkMarquee,
+        EXPECTED_ART_THERAPY_MARQUEE,
+        `artTherapyArtworkMarquee mismatch on ${lp.path}`
+      );
+      assert.equal(
+        lp.childrenArtworkMarquee,
+        undefined,
+        `Art therapy page ${lp.path} must not reuse childrenArtworkMarquee`
+      );
+    } else {
+      assert.equal(
+        lp.artTherapyArtworkMarquee,
+        undefined,
+        `Unexpected artTherapyArtworkMarquee on ${lp.path}`
+      );
+    }
+  }
+  assert.equal(matchedCount, 2);
+
+  const landingSrc = fs.readFileSync(
+    path.join(process.cwd(), 'src/components/ServiceLandingPage.tsx'),
+    'utf8'
+  );
+  const whatYouGetIdx = landingSrc.indexOf('Mit kapsz a foglalkozások során?');
+  const artTherapyMarqueeIdx = landingSrc.indexOf('page.artTherapyArtworkMarquee');
+  const benefitsIdx = landingSrc.indexOf('Milyen előnyökkel jár a részvétel?');
+  assert.ok(
+    whatYouGetIdx > 0 &&
+      artTherapyMarqueeIdx > whatYouGetIdx &&
+      benefitsIdx > artTherapyMarqueeIdx,
+    'artTherapyArtworkMarquee must be placed between Mit kapsz a foglalkozások során? and Milyen előnyökkel jár a részvétel?'
+  );
+});
+
 

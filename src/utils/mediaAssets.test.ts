@@ -54,7 +54,7 @@ describe('Studio image asset integrity & production sync', () => {
 
   it('bundles all original and added studio images in src/media byte-for-byte', () => {
     const mediaFiles = fs.readdirSync(BUNDLED_MEDIA_DIR);
-    assert.equal(mediaFiles.length, 163);
+    assert.equal(mediaFiles.length, 237);
 
     // Key critical files explicitly reported on /varga-zsofia-2/ and other subpages
     for (const critical of [
@@ -70,6 +70,34 @@ describe('Studio image asset integrity & production sync', () => {
       'muvterapiagy1.jpg',
       'kkvamt2.jpg',
       'kkvamt1.jpg',
+      '20200228_192844.jpg',
+      '20200229_184940.jpg',
+      '20210423_195825.jpg',
+      '20230602_162535.JPG',
+      '20230609_152059.JPG',
+      '20230708_174534.jpg',
+      'IMG_20170811_161814.jpg',
+      'IMG_20260417_152438.jpg',
+      'IMG_20261106_175358.jpg',
+      'IMG_20261121_180530.jpg',
+      '20180224_204330.jpg',
+      '20190621_163638.jpg',
+      'IMG_20260710_163251.jpg',
+      'IMG_20261010_201718.jpg',
+      'IMG_20261010_201813.jpg',
+      'IMG_20261106_173148.jpg',
+      'IMG_20261210_171538.jpg',
+      'IMG_20261113_193244.jpg',
+      'IMG_20261128_173543.jpg',
+      'P1030089.JPG',
+      '20180303_195147.jpg',
+      '20261112_165640.jpg',
+      'IMG_20260911_144950.jpg',
+      '20180427_174737.jpg',
+      '20210219_165735.jpg',
+      'IMG_20260710_163300.jpg',
+      'IMG_20261120_174621.jpg',
+      '20210708_153252.jpg',
     ]) {
       assert.ok(
         mediaFiles.includes(critical),

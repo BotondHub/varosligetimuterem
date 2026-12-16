@@ -7,7 +7,7 @@ import { resolveHtmlMediaUrls, resolveMediaUrl } from '../utils/mediaResolver';
 interface GenericContentPageProps {
   contentHtml: string;
   gallery: GalleryImage[];
-  galleryVariant?: 'masonry' | 'grid5';
+  galleryVariant?: 'masonry' | 'grid5' | 'grid2' | 'pinterest';
   featuredImage?: string;
   title?: string;
   lang?: 'hu' | 'en';
