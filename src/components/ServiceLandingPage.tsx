@@ -16,13 +16,12 @@ import {
   resolveLandingVariant,
   type LandingPageData,
 } from '../data/landingPages';
-import type { GalleryImage, TestimonialItem } from '../types/site';
+import type { TestimonialItem } from '../types/site';
 import { validateInquiryForm } from '../utils/siteRouter';
 import { trackConversionEvent } from '../utils/analytics';
 import { trackMetaLead } from '../utils/metaPixel';
 import { InquirySubmitError, submitInquiryForm } from '../utils/inquiryClient';
 import { LandingHeader } from './LandingHeader';
-import { LightboxModal } from './LightboxModal';
 import { ChildrenArtworkMarquee } from './ChildrenArtworkMarquee';
 import type { InquirySuccessPayload } from './InquiryForm';
 import { resolveMediaUrl } from '../utils/mediaResolver';
@@ -97,7 +96,6 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
   );
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState('');
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const submittingRef = useRef(false);
   const formLoadedAtRef = useRef<number>(Date.now());
 
@@ -110,17 +108,6 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
       .map((idx) => testimonials[idx])
       .filter((t): t is TestimonialItem => Boolean(t));
   }, [page.testimonialIndices, testimonials]);
-
-  const lightboxImages: GalleryImage[] = useMemo(
-    () =>
-      page.trustGallery.map((item) => ({
-        thumb: item.src,
-        full: item.src,
-        alt: `${page.serviceName} – ${item.caption}`,
-        caption: item.caption,
-      })),
-    [page.trustGallery, page.serviceName]
-  );
 
   const scrollToForm = () => {
     const el = document.getElementById('erdeklodes-urlap');
@@ -594,44 +581,10 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
           </div>
         </section>
 
-        {/* D) Bizalomépítés: Műtermi fotók, tanulói munkák és valódi vélemények */}
-        <section className="w-full max-w-[1290px] mx-auto px-6 py-12 md:py-16 space-y-12">
-          {/* Gallery */}
-          <div className="bg-white p-6 md:p-10 shadow-[0_15px_15px_-10px_rgba(0,0,0,0.05)] space-y-6">
-            <div className="space-y-2">
-              <h2 className="font-heading font-bold text-[26px] md:text-[32px] uppercase text-[#1283c0] m-0">
-                Betekintés a műterembe és a tanulók munkáiba
-              </h2>
-              <p className="font-serif-body text-[20px] text-[#4a5568] m-0">
-                Valódi fotók a foglalkozásainkról és a műteremben készült alkotásokból – kattints a nagyításhoz.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {page.trustGallery.map((item, idx) => (
-                <button
-                  key={`${item.src}-${idx}`}
-                  type="button"
-                  onClick={() => setLightboxIndex(idx)}
-                  className="group text-left bg-[#f7fafc] border border-[#1283c0]/15 overflow-hidden hover:shadow-md transition-shadow cursor-pointer"
-                >
-                  <div className="overflow-hidden aspect-[4/3]">
-                    <img
-                      src={resolveMediaUrl(item.src)}
-                      alt={`${page.serviceName} – ${item.caption}`}
-                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                    />
-                  </div>
-                  <p className="p-3 font-serif-body text-[16px] text-[#3e3e3e] m-0">
-                    {item.caption}
-                  </p>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Verified Testimonials */}
-          {matchedTestimonials.length > 0 && (
+        {/* D) Bizalomépítés: Valódi vélemények */}
+        {matchedTestimonials.length > 0 && (
+          <section className="w-full max-w-[1290px] mx-auto px-6 py-12 md:py-16">
+            {/* Verified Testimonials */}
             <div className="bg-[#EDF2F7] p-6 md:p-10 space-y-6">
               <h2 className="font-heading font-bold text-[26px] md:text-[32px] uppercase text-[#1283c0] text-center m-0">
                 Résztvevőink mondták rólunk
@@ -664,8 +617,8 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
                 ))}
               </div>
             </div>
-          )}
-        </section>
+          </section>
+        )}
 
         {/* E) Érdeklődési lehetőség (#erdeklodes-urlap) */}
         <section
@@ -895,15 +848,6 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
           </div>
         </div>
       </footer>
-
-      {lightboxIndex !== null && (
-        <LightboxModal
-          images={lightboxImages}
-          activeIndex={lightboxIndex}
-          onClose={() => setLightboxIndex(null)}
-          onChangeIndex={(next) => setLightboxIndex(next)}
-        />
-      )}
     </div>
   );
 };

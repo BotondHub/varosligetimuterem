@@ -10,10 +10,6 @@ export interface ServiceDetailBlock {
   benefits: string[];
 }
 
-export interface TrustGalleryItem {
-  src: string;
-  caption: string;
-}
 
 export interface LandingPageData {
   serviceName: string;
@@ -42,7 +38,6 @@ export interface LandingPageData {
   teacherApproach?: string;
   scheduleNote?: string;
   transparencyNote?: string;
-  trustGallery: TrustGalleryItem[];
   testimonialIndices: number[];
   inquiryHeading: string;
   inquiryPromptPlaceholder: string;
@@ -277,12 +272,6 @@ export const LANDING_PAGES: LandingPageData[] = [
     childrenArtworkMarquee: CHILDREN_ARTWORK_MARQUEE_IMAGES,
     teacherApproach: CHILDREN_SHARED_TEACHER_APPROACH,
     transparencyNote: CHILDREN_SHARED_TRANSPARENCY_NOTE,
-    trustGallery: [
-      { src: '/wp-content/uploads/2024/01/1137.jpg', caption: 'Közös alkotás a műteremben' },
-      { src: '/wp-content/uploads/2024/01/1138.jpg', caption: 'Fiatal és felnőtt alkotók egy térben' },
-      { src: '/wp-content/uploads/2024/01/1139.jpg', caption: 'Személyre szabott szakmai útmutatás' },
-      { src: '/wp-content/uploads/2024/01/1140.jpg', caption: 'Inspiráló műtermi hangulat' },
-    ],
     testimonialIndices: [0, 1],
     inquiryHeading: 'Érdeklődj a gyermekednek szóló rajzszakkörről',
     inquiryPromptPlaceholder:
@@ -331,12 +320,6 @@ export const LANDING_PAGES: LandingPageData[] = [
       'Rugalmas érkezés csütörtökön, pénteken és szombaton, 14:00-tól 21:00-ig, a Városliget mellett.',
     transparencyNote:
       'Fontos tudnivaló szülőknek: a műterem nem klinikai gyermekpszichológiai vagy művészetterápiás rendelő, hanem festőművész-rajztanár által vezetett alkotói tér, amely támogató, feszültségoldó légkört nyújt. Gyermekpszichoterápiás ellátás szükségessége esetén külön szakember bevonása ajánlott.',
-    trustGallery: [
-      { src: '/wp-content/uploads/2024/01/1141.jpg', caption: 'Elmélyült munka a műteremben' },
-      { src: '/wp-content/uploads/2024/01/1142.jpg', caption: 'Barátságos, támogató légkör' },
-      { src: '/wp-content/uploads/2024/01/83.jpg', caption: 'Gyermekek és fiatalok munkái' },
-      { src: '/wp-content/uploads/2024/01/1.webp', caption: 'Szabadon választott témák' },
-    ],
     testimonialIndices: [0, 1],
     inquiryHeading: 'Kérdezz a gyerekeknek szóló elfogadó alkotói foglalkozásokról',
     inquiryPromptPlaceholder:
@@ -360,12 +343,6 @@ export const LANDING_PAGES: LandingPageData[] = [
     introHeading: UNIFIED_HOW_IT_WORKS_HEADING,
     introLead: UNIFIED_HOW_IT_WORKS_BODY,
     details: UNIFIED_DETAILS,
-    trustGallery: [
-      { src: '/wp-content/uploads/2024/01/1405.jpg', caption: 'Felnőtt résztvevők munka közben' },
-      { src: '/wp-content/uploads/2024/01/1404.jpg', caption: 'Kötetlen esti műtermi hangulat' },
-      { src: '/wp-content/uploads/2024/01/1338.jpg', caption: 'Kuna Zsuzsa egyik alkotása' },
-      { src: '/wp-content/uploads/2024/01/1208.jpg', caption: 'Kovács Andi képe a műteremből' },
-    ],
     testimonialIndices: [2, 5, 6],
     inquiryHeading: 'Kérdezz vagy jelentkezz a felnőtt rajziskolába',
     inquiryPromptPlaceholder:
@@ -389,12 +366,6 @@ export const LANDING_PAGES: LandingPageData[] = [
     introHeading: UNIFIED_HOW_IT_WORKS_HEADING,
     introLead: UNIFIED_HOW_IT_WORKS_BODY,
     details: UNIFIED_DETAILS,
-    trustGallery: [
-      { src: '/wp-content/uploads/2024/01/3-1.jpg', caption: 'Drapéria- és fény-árnyék tanulmány' },
-      { src: '/wp-content/uploads/2024/01/4-1.jpg', caption: 'Különböző látásmódok ugyanarról a témáról' },
-      { src: '/wp-content/uploads/2024/01/10-1.jpg', caption: 'Sanyi fejlődése 4 év alatt' },
-      { src: '/wp-content/uploads/2024/01/274.jpg', caption: 'Schweitzer Nóra egyik alkotása' },
-    ],
     testimonialIndices: [2, 10, 7],
     inquiryHeading: 'Kezdd el a rajztanulást – kérj időpontot vagy infót',
     inquiryPromptPlaceholder:
@@ -419,12 +390,6 @@ export const LANDING_PAGES: LandingPageData[] = [
     details: JOBB_AGYFELTEKES_DETAILS,
     transparencyNote:
       'Fontos pontosítás: a Városligeti Nyitott Műterem nem kötött, 3–4 napos csoportos jobb agyféltekés intenzív tanfolyamot tart, hanem folyamatos nyitott műtermi rendszerben, egyéni útmutatással fejleszti a látásmódot és a rajztudást. Ha kifejezetten egybefüggő többnapos intenzív kurzust keresel, kérjük érdeklődj a lehetőségekről!',
-    trustGallery: [
-      { src: '/wp-content/uploads/2024/01/1180.jpg', caption: 'Elmélyült megfigyelés és tónusok' },
-      { src: '/wp-content/uploads/2024/01/1181.jpg', caption: 'Felnőtt alkotók nyugodt ritmusban' },
-      { src: '/wp-content/uploads/2024/01/1122.webp', caption: 'Rákóczi András alkotása' },
-      { src: '/wp-content/uploads/2024/01/1097.webp', caption: 'Bajmóczi Eszter műve' },
-    ],
     testimonialIndices: [2, 3, 5],
     inquiryHeading: 'Kérdezz a felnőtteknek szóló látásmód-fejlesztő rajzolásról',
     inquiryPromptPlaceholder:
@@ -448,12 +413,6 @@ export const LANDING_PAGES: LandingPageData[] = [
     introHeading: UNIFIED_HOW_IT_WORKS_HEADING,
     introLead: UNIFIED_HOW_IT_WORKS_BODY,
     details: UNIFIED_DETAILS,
-    trustGallery: [
-      { src: '/wp-content/uploads/2024/01/1166.jpg', caption: 'A rajziskola mindennapjai' },
-      { src: '/wp-content/uploads/2024/01/1167.jpg', caption: 'Különböző technikák egy teremben' },
-      { src: '/wp-content/uploads/2024/01/1168.jpg', caption: 'Közös munka és elmélyülés' },
-      { src: '/wp-content/uploads/2024/01/1169.jpg', caption: 'Tanulói eredmények a falakon' },
-    ],
     testimonialIndices: [4, 7, 1],
     inquiryHeading: 'Érdeklődj a Városligeti Nyitott Műterem rajziskolájáról',
     inquiryPromptPlaceholder:
@@ -479,12 +438,6 @@ export const LANDING_PAGES: LandingPageData[] = [
     childrenArtworkMarquee: CHILDREN_ARTWORK_MARQUEE_IMAGES,
     teacherApproach: CHILDREN_SHARED_TEACHER_APPROACH,
     transparencyNote: CHILDREN_SHARED_TRANSPARENCY_NOTE,
-    trustGallery: [
-      { src: '/wp-content/uploads/2024/01/1175.jpg', caption: 'Elmélyült rajzolás a műteremben' },
-      { src: '/wp-content/uploads/2024/01/11.webp', caption: 'Állat- és formamegfigyelés' },
-      { src: '/wp-content/uploads/2024/01/2.jpg', caption: 'Kreatív gyermekalkotás' },
-      { src: '/wp-content/uploads/2024/01/12.jpg', caption: 'Önálló képalkotás élménye' },
-    ],
     testimonialIndices: [0, 1],
     inquiryHeading: 'Érdeklődj a gyerekek látásfejlesztő rajzfoglalkozásáról',
     inquiryPromptPlaceholder:
@@ -508,12 +461,6 @@ export const LANDING_PAGES: LandingPageData[] = [
     introHeading: UNIFIED_HOW_IT_WORKS_HEADING,
     introLead: UNIFIED_HOW_IT_WORKS_BODY,
     details: UNIFIED_DETAILS,
-    trustGallery: [
-      { src: '/wp-content/uploads/2024/01/27.jpg', caption: 'Festőanyagok és paletták a műteremben' },
-      { src: '/wp-content/uploads/2024/01/25.jpg', caption: 'Ecsetek és eszközök helyben' },
-      { src: '/wp-content/uploads/2024/01/1330.jpg', caption: 'Színes tanulói festmény' },
-      { src: '/wp-content/uploads/2024/01/1456.jpg', caption: 'Kreatív festészeti munka' },
-    ],
     testimonialIndices: [8, 12, 2],
     inquiryHeading: 'Kérdezz a festészet oktatásról és a rendelkezésre álló anyagokról',
     inquiryPromptPlaceholder:
@@ -537,12 +484,6 @@ export const LANDING_PAGES: LandingPageData[] = [
     introHeading: UNIFIED_HOW_IT_WORKS_HEADING,
     introLead: UNIFIED_HOW_IT_WORKS_BODY,
     details: UNIFIED_DETAILS,
-    trustGallery: [
-      { src: '/wp-content/uploads/2024/01/64.jpg', caption: 'Kötetlen tanfolyami munka' },
-      { src: '/wp-content/uploads/2024/01/65.jpg', caption: 'Egyéni haladás saját témával' },
-      { src: '/wp-content/uploads/2024/01/1111.jpg', caption: 'Török Ági munkája' },
-      { src: '/wp-content/uploads/2024/01/1198.jpg', caption: 'Sztrecsko Rita alkotása' },
-    ],
     testimonialIndices: [6, 5, 10],
     inquiryHeading: 'Próbáld ki a rajztanfolyamot egy alkalommal vagy bérlettel',
     inquiryPromptPlaceholder:
@@ -567,12 +508,6 @@ export const LANDING_PAGES: LandingPageData[] = [
     details: JOBB_AGYFELTEKES_DETAILS,
     transparencyNote:
       'Fontos tájékoztatás: műtermünk nem használ védett, kötött 3–4 napos „jobb agyféltekés” oktatási csomagot vagy oklevelet. Az itt leírtak a Városligeti Nyitott Műterem valódi, személyre szabott látásfejlesztő rajzoktatására vonatkoznak.',
-    trustGallery: [
-      { src: '/wp-content/uploads/2024/01/5-1.jpg', caption: 'Fény és árnyék megfigyelése' },
-      { src: '/wp-content/uploads/2024/01/6-1.jpg', caption: 'Részletek és tónusértékek' },
-      { src: '/wp-content/uploads/2024/01/1108.webp', caption: 'Mariann alkotása a műteremből' },
-      { src: '/wp-content/uploads/2024/01/1111.jpg', caption: 'Török Ági grafikája' },
-    ],
     testimonialIndices: [2, 3, 10],
     inquiryHeading: 'Kérdezz a látásmód-fejlesztő rajzfoglalkozásokról',
     inquiryPromptPlaceholder:
@@ -596,12 +531,6 @@ export const LANDING_PAGES: LandingPageData[] = [
     introHeading: UNIFIED_HOW_IT_WORKS_HEADING,
     introLead: UNIFIED_HOW_IT_WORKS_BODY,
     details: UNIFIED_DETAILS,
-    trustGallery: [
-      { src: '/wp-content/uploads/2024/01/1178-scaled.jpg', caption: 'Felnőtt műtermi csoportmunka' },
-      { src: '/wp-content/uploads/2024/01/1179-scaled.jpg', caption: 'Nyugodt esti alkotás' },
-      { src: '/wp-content/uploads/2024/01/238.jpg', caption: 'Piri Zoltán alkotása' },
-      { src: '/wp-content/uploads/2024/01/243.jpg', caption: 'Fekeshazi Ilona munkája' },
-    ],
     testimonialIndices: [4, 5, 6],
     inquiryHeading: 'Érdeklődj a felnőtteknek szóló rajztanfolyamról',
     inquiryPromptPlaceholder:
@@ -628,12 +557,6 @@ export const LANDING_PAGES: LandingPageData[] = [
     scheduleNote: WORKSHOP_STUDIO_SCHEDULE_NOTE,
     transparencyNote:
       'Működési tudnivaló: a festő workshop nem fix időpontú tömegrendezvényként, hanem a nyitott műterem csütörtök–szombati (14:00–21:00) rendjében érhető el egyéni tempóban. Kisebb baráti társaság vagy csapat számára kérj egyedi egyeztetést az űrlapon!',
-    trustGallery: [
-      { src: '/wp-content/uploads/2024/01/1111.webp', caption: 'Színes tanulói festmények a műteremből' },
-      { src: '/wp-content/uploads/2024/01/1095.webp', caption: 'Ecsetkezelés és színvilág kibontakoztatása' },
-      { src: '/wp-content/uploads/2024/01/1108.webp', caption: 'Egyéni témaválasztás szabadon' },
-      { src: '/wp-content/uploads/2024/01/main-bgr-1.jpg', caption: 'Alkotói tér a Városliget szomszédságában' },
-    ],
     testimonialIndices: [8, 12, 5],
     inquiryHeading: 'Érdeklődj vagy jelentkezz be a festő workshopra',
     inquiryPromptPlaceholder:
@@ -657,12 +580,6 @@ export const LANDING_PAGES: LandingPageData[] = [
     introHeading: UNIFIED_HOW_IT_WORKS_HEADING,
     introLead: UNIFIED_HOW_IT_WORKS_BODY,
     details: UNIFIED_DETAILS,
-    trustGallery: [
-      { src: '/wp-content/uploads/2024/01/68.jpg', caption: 'Csendélet és munkaasztalok' },
-      { src: '/wp-content/uploads/2024/01/69.jpg', caption: 'Eszközök és referenciakönyvek' },
-      { src: '/wp-content/uploads/2024/01/1095.jpg', caption: 'Schweitzer Nóra festménye' },
-      { src: '/wp-content/uploads/2024/01/586.jpg', caption: 'Dániel Pál műtermi munkája' },
-    ],
     testimonialIndices: [3, 4, 7],
     inquiryHeading: 'Kérj időpontot vagy infót a felnőtt rajzoktatásról',
     inquiryPromptPlaceholder:
@@ -688,12 +605,6 @@ export const LANDING_PAGES: LandingPageData[] = [
     childrenArtworkMarquee: CHILDREN_ARTWORK_MARQUEE_IMAGES,
     teacherApproach: CHILDREN_SHARED_TEACHER_APPROACH,
     transparencyNote: CHILDREN_SHARED_TRANSPARENCY_NOTE,
-    trustGallery: [
-      { src: '/wp-content/uploads/2024/01/3.jpg', caption: 'Gyermekek és fiatalok alkotásai' },
-      { src: '/wp-content/uploads/2024/01/4.jpg', caption: 'Színes, képzeletgazdag munkák' },
-      { src: '/wp-content/uploads/2024/01/1140.jpg', caption: 'Közös munka jó hangulatban' },
-      { src: '/wp-content/uploads/2024/01/16.jpg', caption: 'Kísérletezés különböző technikákkal' },
-    ],
     testimonialIndices: [0, 1],
     inquiryHeading: 'Kérj tájékoztatást a gyerekeknek szóló rajztanfolyamról',
     inquiryPromptPlaceholder:
@@ -718,12 +629,6 @@ export const LANDING_PAGES: LandingPageData[] = [
     introLead: WORKSHOP_STUDIO_HOW_IT_WORKS_BODY,
     details: WORKSHOP_STUDIO_DETAILS,
     scheduleNote: WORKSHOP_STUDIO_SCHEDULE_NOTE,
-    trustGallery: [
-      { src: '/wp-content/uploads/2024/01/65.jpg', caption: 'A műterem belső tere és tárgyai' },
-      { src: '/wp-content/uploads/2024/01/68.jpg', caption: 'Alkotás a polcok és képek között' },
-      { src: '/wp-content/uploads/2024/01/69.jpg', caption: 'Műtermi inspirációk' },
-      { src: '/wp-content/uploads/2024/01/1404.jpg', caption: 'Közösségi munka az Abonyi utcában' },
-    ],
     testimonialIndices: [7, 4, 5],
     inquiryHeading: 'Jelentkezz be a nyitott műterembe',
     inquiryPromptPlaceholder:
@@ -747,12 +652,6 @@ export const LANDING_PAGES: LandingPageData[] = [
     introHeading: UNIFIED_HOW_IT_WORKS_HEADING,
     introLead: UNIFIED_HOW_IT_WORKS_BODY,
     details: UNIFIED_DETAILS,
-    trustGallery: [
-      { src: '/wp-content/uploads/2024/01/1142.jpg', caption: 'Közvetlen műtermi rajzszakkör' },
-      { src: '/wp-content/uploads/2024/01/1138.jpg', caption: 'Különböző korosztályok együtt' },
-      { src: '/wp-content/uploads/2024/01/238.jpg', caption: 'Piri Zoltán munkája' },
-      { src: '/wp-content/uploads/2024/01/243.jpg', caption: 'Fekesházi Ilona alkotása' },
-    ],
     testimonialIndices: [6, 0, 4],
     inquiryHeading: 'Csatlakozz a rajzszakkör közösségéhez',
     inquiryPromptPlaceholder:
@@ -779,12 +678,6 @@ export const LANDING_PAGES: LandingPageData[] = [
     scheduleNote: WORKSHOP_STUDIO_SCHEDULE_NOTE,
     transparencyNote:
       'Működési tudnivaló: a rajz workshop nem előre rögzített tematikájú egyszeri csoportalakulatként működik, hanem csütörtök–péntek–szombat 14:00–21:00 között bármely nyitvatartási napon látogatható, bejelentkezéssel legkésőbb aznap 14 óráig.',
-    trustGallery: [
-      { src: '/wp-content/uploads/2024/01/1118.webp', caption: 'Tónusos rajzi tanulmány a műteremből' },
-      { src: '/wp-content/uploads/2024/01/1122.webp', caption: 'Arányok és szerkezet gyakorlása' },
-      { src: '/wp-content/uploads/2024/01/1124.webp', caption: 'Részletgazdag grafikai munka' },
-      { src: '/wp-content/uploads/2024/01/600w_600h_6.jpg', caption: 'Műtermi csendéletek és kellékek' },
-    ],
     testimonialIndices: [3, 6, 10],
     inquiryHeading: 'Jelentkezz be vagy kérdezz a rajz workshopról',
     inquiryPromptPlaceholder:
@@ -834,12 +727,6 @@ export const LANDING_PAGES: LandingPageData[] = [
       'Rugalmas érkezés csütörtökön, pénteken és szombaton, 14:00-tól 21:00-ig, a Városliget mellett.',
     transparencyNote:
       'Szakmai átláthatóság: műtermünk művészeti szabadiskola, nem egészségügyi vagy klinikai pszichoterápia. Ha orvosi/pszichológiai javallatra keresel szakirányú művészetterapeutát, kérjük egyeztess szakorvossal vagy klinikai terapeutával.',
-    trustGallery: [
-      { src: '/wp-content/uploads/2024/01/600w_600h_22.jpg', caption: 'Molnár Lilla festménye – belső önkifejezés' },
-      { src: '/wp-content/uploads/2024/01/artist_350w_500h_109.jpg', caption: 'Dóra alkotása – feltöltődés színekkel' },
-      { src: '/wp-content/uploads/2024/01/1108.webp', caption: 'Mariann képe a műteremből' },
-      { src: '/wp-content/uploads/2024/01/64.jpg', caption: 'Nyugodt műtermi csend' },
-    ],
     testimonialIndices: [12, 9, 8],
     inquiryHeading: 'Kérj tájékoztatást a felnőtt kreatív kikapcsolódásról',
     inquiryPromptPlaceholder:
@@ -865,12 +752,6 @@ export const LANDING_PAGES: LandingPageData[] = [
     childrenArtworkMarquee: CHILDREN_ARTWORK_MARQUEE_IMAGES,
     teacherApproach: CHILDREN_SHARED_TEACHER_APPROACH,
     transparencyNote: CHILDREN_SHARED_TRANSPARENCY_NOTE,
-    trustGallery: [
-      { src: '/wp-content/uploads/2024/01/1137.jpg', caption: 'Kreatív figyelem a műteremben' },
-      { src: '/wp-content/uploads/2024/01/13.jpg', caption: 'Fiatal résztvevők munkái' },
-      { src: '/wp-content/uploads/2024/01/23.jpg', caption: 'Önálló alkotások öröme' },
-      { src: '/wp-content/uploads/2024/01/1140.jpg', caption: 'Türelmes szakmai segítség' },
-    ],
     testimonialIndices: [0, 1],
     inquiryHeading: 'Kérj tájékoztatást a gyerekek rajztanításáról',
     inquiryPromptPlaceholder:
@@ -917,12 +798,6 @@ export const LANDING_PAGES: LandingPageData[] = [
     artTherapyArtworkMarquee: ART_THERAPY_MARQUEE_IMAGES,
     transparencyNote:
       'Fontos szakmai tájékoztatás: a Városligeti Nyitott Műterem nem egészségügyi vagy klinikai pszichoterápiás művészetterápiás rendelő, hanem festőművész-rajztanár által vezetett szabadiskola, amely az alkotás természetes feszültségoldó hatására épít.',
-    trustGallery: [
-      { src: '/wp-content/uploads/2024/01/main-bgr-2.jpg', caption: 'Ecsetek és színek nyugodt világa' },
-      { src: '/wp-content/uploads/2024/01/1095.webp', caption: 'Belső önkifejezés színekkel' },
-      { src: '/wp-content/uploads/2024/01/1108.webp', caption: 'Elmélyült alkotás a műteremben' },
-      { src: '/wp-content/uploads/2024/01/1111.webp', caption: 'Feltöltődés a saját tempódban' },
-    ],
     testimonialIndices: [12, 9, 4],
     inquiryHeading: 'Kérdezz a budapesti feszültségoldó alkotói alkalmakról',
     inquiryPromptPlaceholder:
@@ -947,12 +822,6 @@ export const LANDING_PAGES: LandingPageData[] = [
     introLead: WORKSHOP_STUDIO_HOW_IT_WORKS_BODY,
     details: WORKSHOP_STUDIO_DETAILS,
     scheduleNote: WORKSHOP_STUDIO_SCHEDULE_NOTE,
-    trustGallery: [
-      { src: '/wp-content/uploads/2024/01/68.jpg', caption: 'Képzőművészeti munka a műteremben' },
-      { src: '/wp-content/uploads/2024/01/artist_350w_500h_6.jpg', caption: 'Fábri Krisztián alkotása' },
-      { src: '/wp-content/uploads/2024/01/artist_350w_500h_99.jpg', caption: 'Pethő Mariann festménye' },
-      { src: '/wp-content/uploads/2024/01/266.jpg', caption: 'Varga Sándor grafikája' },
-    ],
     testimonialIndices: [1, 7, 10],
     inquiryHeading: 'Kérdezz a képzőművészeti oktatásról és felkészítésről',
     inquiryPromptPlaceholder:
@@ -979,12 +848,6 @@ export const LANDING_PAGES: LandingPageData[] = [
     scheduleNote: WORKSHOP_STUDIO_SCHEDULE_NOTE,
     transparencyNote:
       'Tájékoztatás: az alkotó workshopok nem kötött csoportos tematikájú alkalmak, hanem a csütörtök–szombat 14:00–21:00 közötti nyitott műtermi időben zajlanak. Egyedi kiscsoportos alkotódélután iránt az űrlapon tudsz érdeklődni.',
-    trustGallery: [
-      { src: '/wp-content/uploads/2024/01/1097.webp', caption: 'Kísérletező műtermi munkák' },
-      { src: '/wp-content/uploads/2024/01/1098.webp', caption: 'Sokszínű anyaghasználat' },
-      { src: '/wp-content/uploads/2024/01/1115.webp', caption: 'Saját ötletek megvalósítása' },
-      { src: '/wp-content/uploads/2024/01/600w_600h_5.jpg', caption: 'Inspiráló műtermi részletek' },
-    ],
     testimonialIndices: [4, 7, 10],
     inquiryHeading: 'Érdeklődj az alkotó workshop lehetőségeiről',
     inquiryPromptPlaceholder:
@@ -1025,12 +888,6 @@ export const LANDING_PAGES: LandingPageData[] = [
     },
     transparencyNote:
       'Fontos tájékoztatás: az ajándék alkalmak és bérletek egyeztetése közvetlenül telefonon vagy az alábbi űrlapon keresztül történik (nincs automatizált online utalvány-webshop); így személyesen tudunk segíteni a legmegfelelőbb forma kiválasztásában.',
-    trustGallery: [
-      { src: '/wp-content/uploads/2024/01/1107.webp', caption: 'Önálló alkotás élménye a műteremben' },
-      { src: '/wp-content/uploads/2024/01/1099.webp', caption: 'Saját készítésű festmény és rajz' },
-      { src: '/wp-content/uploads/2024/01/600w_600h_7.jpg', caption: 'Barátságos légkör, közös tea' },
-      { src: '/wp-content/uploads/2024/01/footer-bgr.jpg', caption: 'Alkotás a Városliget mellett' },
-    ],
     testimonialIndices: [4, 7, 11],
     inquiryHeading: 'Kérj információt a kreatív élmény ajándékozásáról',
     inquiryPromptPlaceholder:
@@ -1057,12 +914,6 @@ export const LANDING_PAGES: LandingPageData[] = [
     scheduleNote: WORKSHOP_STUDIO_SCHEDULE_NOTE,
     transparencyNote:
       'Fontos tájékoztatás: a páros részvétel a műterem normál nyitvatartási idejében (Csütörtök–Szombat 14:00–21:00) valósul meg, aznapi 14 óráig történő előzetes bejelentkezéssel; külön zárt körű rendezvény vagy vendéglátó csomag igénye esetén kérjük egyeztess az űrlapon!',
-    trustGallery: [
-      { src: '/wp-content/uploads/2024/01/1080.webp', caption: 'Színes tanulói alkotások együtt' },
-      { src: '/wp-content/uploads/2024/01/1081.webp', caption: 'Közös festészeti élmény a műteremben' },
-      { src: '/wp-content/uploads/2024/01/1121.webp', caption: 'Elmélyült munka inspiráló környezetben' },
-      { src: '/wp-content/uploads/2024/01/header-bgr.jpg', caption: 'A Városligeti Nyitott Műterem tere' },
-    ],
     testimonialIndices: [5, 11, 2],
     inquiryHeading: 'Jelentkezzetek be együtt a páros alkotásra',
     inquiryPromptPlaceholder:
@@ -1115,12 +966,6 @@ export const LANDING_PAGES: LandingPageData[] = [
     ].join('\n\n'),
     transparencyNote:
       'Tájékoztatás: a foglalkozások a műterem csütörtök–péntek–szombati (14:00–21:00) nyitvatartása alatt látogathatók. Külön korosztályos időpont egyeztetéséhez írj bátran!',
-    trustGallery: [
-      { src: '/wp-content/uploads/2024/01/83.jpg', caption: 'Gyermekalkotások a műteremben' },
-      { src: '/wp-content/uploads/2024/01/1.webp', caption: 'Kedvelt témák és saját ötletek' },
-      { src: '/wp-content/uploads/2024/01/2.jpg', caption: 'Játékos kísérletezés formákkal' },
-      { src: '/wp-content/uploads/2024/01/1137.jpg', caption: 'Türelmes szakmai útmutatás' },
-    ],
     testimonialIndices: [0, 1],
     inquiryHeading: 'Érdeklődj gyermeked rajztanulásáról',
     inquiryPromptPlaceholder:
@@ -1144,12 +989,6 @@ export const LANDING_PAGES: LandingPageData[] = [
     introHeading: UNIFIED_HOW_IT_WORKS_HEADING,
     introLead: UNIFIED_HOW_IT_WORKS_BODY,
     details: UNIFIED_DETAILS,
-    trustGallery: [
-      { src: '/wp-content/uploads/2024/01/1-1.jpg', caption: 'Drapéria és térbeli redők tanulmánya' },
-      { src: '/wp-content/uploads/2024/01/2-1.jpg', caption: 'Tónusozás és plasztikus formák' },
-      { src: '/wp-content/uploads/2024/01/3-1.jpg', caption: 'Fény és vetett árnyék megfigyelése' },
-      { src: '/wp-content/uploads/2024/01/266.jpg', caption: 'Részletes tónusos tanulói munka' },
-    ],
     testimonialIndices: [4, 2, 1],
     inquiryHeading: 'Kérdezz a térbeli és fény-árnyék rajzoktatásról',
     inquiryPromptPlaceholder:
@@ -1175,12 +1014,6 @@ export const LANDING_PAGES: LandingPageData[] = [
     childrenArtworkMarquee: CHILDREN_ARTWORK_MARQUEE_IMAGES,
     teacherApproach: CHILDREN_SHARED_TEACHER_APPROACH,
     transparencyNote: CHILDREN_SHARED_TRANSPARENCY_NOTE,
-    trustGallery: [
-      { src: '/wp-content/uploads/2024/01/1140.jpg', caption: 'Fiatalok alkotás közben' },
-      { src: '/wp-content/uploads/2024/01/11.webp', caption: 'Állatok és természeti formák rajza' },
-      { src: '/wp-content/uploads/2024/01/13.jpg', caption: 'Kreatív gyerekmunkák' },
-      { src: '/wp-content/uploads/2024/01/1137.jpg', caption: 'Segítő tanári figyelem' },
-    ],
     testimonialIndices: [1, 0],
     inquiryHeading: 'Kérj tájékoztatást a gyerekeknek szóló rajziskoláról',
     inquiryPromptPlaceholder:
@@ -1233,12 +1066,6 @@ export const LANDING_PAGES: LandingPageData[] = [
     ].join('\n\n'),
     transparencyNote:
       'Tájékoztatás szülőknek: a műterem jelenlegi látogatási ideje csütörtök, péntek és szombat 14:00–21:00. Egyéni szülői kérdésekre vagy korosztályos időpontokra szívesen válaszolunk az űrlapon keresztül.',
-    trustGallery: [
-      { src: '/wp-content/uploads/2024/01/12.jpg', caption: 'Kreatív gyerekmunka' },
-      { src: '/wp-content/uploads/2024/01/83.jpg', caption: 'Változatos témák a gyerekektől' },
-      { src: '/wp-content/uploads/2024/01/1139.jpg', caption: 'Oktatói segítség alkotás közben' },
-      { src: '/wp-content/uploads/2024/01/1142.jpg', caption: 'Nyugodt, inspiráló műtermi tér' },
-    ],
     testimonialIndices: [0, 1],
     inquiryHeading: 'Érdeklődj a gyerekeknek szóló rajzoktatásról',
     inquiryPromptPlaceholder:

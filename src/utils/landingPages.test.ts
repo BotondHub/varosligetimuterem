@@ -545,7 +545,6 @@ test('every image referenced across all 28 landing pages, siteData (including HT
     const imgs = [
       lp.heroImage,
       lp.sectionImage,
-      ...lp.trustGallery.map((g) => g.src),
       ...(lp.childrenArtworkMarquee ?? []),
       ...(lp.artTherapyArtworkMarquee ?? []),
     ];
@@ -1310,4 +1309,54 @@ test('art therapy marquee with exact 7 photos appears exclusively on Művészett
   );
 });
 
+test('all 28 service landing pages exclude "Betekintés a műterembe és a tanulók munkáiba" and preserve "Résztvevőink mondták rólunk"', () => {
+  assert.equal(LANDING_PAGES.length, 28);
+  for (const lp of LANDING_PAGES) {
+    assert.equal(
+      'trustGallery' in lp,
+      false,
+      `trustGallery data must be completely removed from ${lp.path}`
+    );
+    assert.ok(
+      lp.testimonialIndices.length >= 2,
+      `Expected preserved testimonials on ${lp.path}`
+    );
+    for (const idx of lp.testimonialIndices) {
+      const testimonial = rawSiteData.hu.home.testimonials[idx];
+      assert.ok(
+        testimonial && testimonial.name && testimonial.quote,
+        `Invalid testimonial at index ${idx} on ${lp.path}`
+      );
+    }
+  }
 
+  const landingSrc = fs.readFileSync(
+    path.join(process.cwd(), 'src/components/ServiceLandingPage.tsx'),
+    'utf8'
+  );
+  assert.equal(
+    landingSrc.includes('Betekintés a műterembe'),
+    false,
+    'Removed gallery heading must not exist in ServiceLandingPage.tsx'
+  );
+  assert.equal(
+    landingSrc.includes('Valódi fotók a foglalkozásainkról'),
+    false,
+    'Removed gallery description must not exist in ServiceLandingPage.tsx'
+  );
+  assert.equal(
+    landingSrc.includes('trustGallery'),
+    false,
+    'trustGallery must not be referenced in ServiceLandingPage.tsx'
+  );
+
+  const pillarsIdx = landingSrc.indexOf(
+    'Miért válaszd a Városligeti Nyitott Műtermet?'
+  );
+  const testimonialsIdx = landingSrc.indexOf('Résztvevőink mondták rólunk');
+  const formIdx = landingSrc.indexOf('id="erdeklodes-urlap"');
+  assert.ok(
+    pillarsIdx > 0 && testimonialsIdx > pillarsIdx && formIdx > testimonialsIdx,
+    'Résztvevőink mondták rólunk must remain intact directly between studio pillars and inquiry form'
+  );
+});
