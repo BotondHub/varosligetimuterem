@@ -746,17 +746,12 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
                 <div className="flex items-center gap-4">
                   <img
                     src={resolveMediaUrl('/wp-content/uploads/2024/01/erdeklodes.jpg')}
-                    alt="Varga Zsófia festőművész-rajztanár"
+                    alt="Varga Zsófia"
                     className="w-24 h-24 object-cover border border-[#1283c0]/20 shrink-0"
                   />
-                  <div>
-                    <h3 className="font-heading font-bold text-[20px] text-[#1283c0] m-0">
-                      Varga Zsófia
-                    </h3>
-                    <p className="font-serif-body italic text-[17px] text-[#3e3e3e] m-0">
-                      Festőművész-rajztanár, a műterem vezetője
-                    </p>
-                  </div>
+                  <h3 className="font-heading font-bold text-[20px] text-[#1283c0] m-0">
+                    Varga Zsófia
+                  </h3>
                 </div>
 
                 <div className="space-y-2.5 font-serif-body text-[18px] text-[#3e3e3e] border-t border-[#cbd5e0] pt-4">

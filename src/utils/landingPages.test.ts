@@ -799,7 +799,53 @@ test('every image referenced across all 28 landing pages, siteData (including HT
   const rajziskolaKepekben = byPath.get('/rajziskola-kepekben/');
   assert.ok(rajziskolaKepekben);
   const rajziskolaGallery: GalleryImage[] = rajziskolaKepekben.gallery ?? [];
-  assert.equal(rajziskolaGallery.length, 41);
+  assert.equal(rajziskolaGallery.length, 96);
+  assert.equal(
+    new Set(rajziskolaGallery.map((img) => img.thumb)).size,
+    96,
+    'Gallery on /rajziskola-kepekben/ must not contain duplicate images'
+  );
+  assert.equal(
+    rajziskolaGallery.some((img) =>
+      img.thumb.includes('IMG_20170804_202556.jpg')
+    ),
+    false,
+    'IMG_20170804_202556.jpg must be removed from /rajziskola-kepekben/'
+  );
+  // Group 1 (40 remaining files, chronological) -> Group 2 (15 files, chronological) -> Original 41 images
+  assert.deepEqual(
+    rajziskolaGallery.slice(0, 3).map((img) => img.thumb),
+    [
+      '/wp-content/uploads/2024/01/IMG_20170727_182445.jpg',
+      '/wp-content/uploads/2024/01/IMG_20170804_195747.jpg',
+      '/wp-content/uploads/2024/01/IMG_20170804_195919.jpg',
+    ]
+  );
+  assert.deepEqual(
+    rajziskolaGallery.slice(39, 42).map((img) => img.thumb),
+    [
+      '/wp-content/uploads/2024/01/P1030089.JPG',
+      '/wp-content/uploads/2024/01/IMG_20170727_184444.jpg',
+      '/wp-content/uploads/2024/01/IMG_20170804_184115.jpg',
+    ]
+  );
+  assert.deepEqual(
+    rajziskolaGallery.slice(54, 57).map((img) => img.thumb),
+    [
+      '/wp-content/uploads/2024/01/IMG_20261120_174621.jpg',
+      '/wp-content/uploads/2024/01/1137.jpg',
+      '/wp-content/uploads/2024/01/1138.jpg',
+    ]
+  );
+  assert.equal(
+    rajziskolaGallery[95].thumb,
+    '/wp-content/uploads/2024/01/1145.jpg'
+  );
+  assert.equal(
+    byPath.get('/en/drawing-school-in-pictures/')?.gallery.length,
+    41,
+    'English gallery must remain untouched'
+  );
   assert.ok(
     appSrc.includes("matchedPage.path === '/rajziskola-kepekben/'"),
     'App.tsx must use pinterest masonry variant on /rajziskola-kepekben/'
@@ -816,7 +862,8 @@ test('every image referenced across all 28 landing pages, siteData (including HT
   for (const colCount of [2, 3, 4]) {
     const packed = distributeMasonryColumns(rajziskolaGallery, colCount);
     assert.equal(packed.length, colCount);
-    assert.equal(packed.flat().length, 41);
+    assert.equal(packed.flat().length, 96);
+    assert.equal(new Set(packed.flat().map((entry) => entry.index)).size, 96);
     for (let c = 0; c < colCount; c++) {
       assert.equal(packed[c][0].index, c);
     }
@@ -1360,3 +1407,96 @@ test('all 28 service landing pages exclude "Betekintés a műterembe és a tanul
     'Résztvevőink mondták rólunk must remain intact directly between studio pillars and inquiry form'
   );
 });
+
+test('all 20 non-children service landing pages use 16485584893822408974.jpeg as sectionImage while all 8 children pages remain untouched', () => {
+  const TARGET_20 = new Set([
+    '/rajztanfolyam-felnotteknek/',
+    '/3d-rajztanfolyam/',
+    '/rajzoktatas-felnotteknek/',
+    '/kepzomuveszeti-oktatas/',
+    '/muterem/',
+    '/rajzszakkor/',
+    '/festo-workshop/',
+    '/rajziskola-felnotteknek/',
+    '/jobb-agyfeltekes-rajztanfolyam-felnotteknek/',
+    '/festeszet-oktatas/',
+    '/muveszetterapia-budapest/',
+    '/rajztanfolyam/',
+    '/rajz-workshop/',
+    '/alkoto-workshop/',
+    '/jobb-agyfeltekes-rajztanfolyam/',
+    '/kreativ-elmeny-ajandek/',
+    '/rajziskola/',
+    '/rajztanulas/',
+    '/paros-elmenyfestes/',
+    '/muveszetterapia-felnotteknek/',
+  ]);
+
+  const CHILDREN_8_EXPECTED: Record<string, string> = {
+    '/rajztanitas-gyerekeknek/': '/wp-content/uploads/2024/01/20230602_162535.JPG',
+    '/muveszetterapia-gyerekeknek/': '/wp-content/uploads/2024/01/muvterapiagy1.jpg',
+    '/rajztanulas-gyerekeknek/': '/wp-content/uploads/2024/01/83.jpg',
+    '/rajzszakkor-gyerekeknek/': '/wp-content/uploads/2024/01/20230602_162535.JPG',
+    '/rajziskola-gyerekeknek/': '/wp-content/uploads/2024/01/1140.jpg',
+    '/rajzoktatas-gyerekeknek/': '/wp-content/uploads/2024/01/12.jpg',
+    '/rajztanfolyam-gyerekeknek/': '/wp-content/uploads/2024/01/20230602_162535.JPG',
+    '/jobb-agyfeltekes-rajztanfolyam-gyerekeknek/':
+      '/wp-content/uploads/2024/01/20230609_152059.JPG',
+  };
+
+  let updatedCount = 0;
+  let preservedChildrenCount = 0;
+
+  for (const lp of LANDING_PAGES) {
+    if (TARGET_20.has(lp.path)) {
+      updatedCount++;
+      assert.equal(
+        lp.sectionImage,
+        '/wp-content/uploads/2024/01/16485584893822408974.jpeg',
+        `Expected 16485584893822408974.jpeg on ${lp.path}`
+      );
+    } else if (lp.path in CHILDREN_8_EXPECTED) {
+      preservedChildrenCount++;
+      assert.equal(
+        lp.sectionImage,
+        CHILDREN_8_EXPECTED[lp.path],
+        `Children page ${lp.path} sectionImage must remain untouched`
+      );
+      assert.notEqual(
+        lp.sectionImage,
+        '/wp-content/uploads/2024/01/16485584893822408974.jpeg',
+        `Children page ${lp.path} must not use 16485584893822408974.jpeg`
+      );
+    } else {
+      assert.fail(`Unexpected landing page path: ${lp.path}`);
+    }
+  }
+
+  assert.equal(updatedCount, 20);
+  assert.equal(preservedChildrenCount, 8);
+
+  for (const relFile of [
+    'src/components/ServiceLandingPage.tsx',
+    'src/components/InquiryForm.tsx',
+    'src/components/InquiryPage.tsx',
+    'src/components/PricesContactPage.tsx',
+  ]) {
+    const src = fs.readFileSync(path.join(process.cwd(), relFile), 'utf8');
+    assert.equal(
+      src.includes('Festőművész-rajztanár, a műterem vezetője'),
+      false,
+      `Removed contact subtitle must not appear in ${relFile}`
+    );
+  }
+
+  const landingSrc = fs.readFileSync(
+    path.join(process.cwd(), 'src/components/ServiceLandingPage.tsx'),
+    'utf8'
+  );
+  assert.ok(
+    landingSrc.includes('/wp-content/uploads/2024/01/erdeklodes.jpg') &&
+      landingSrc.includes('Varga Zsófia'),
+    'Varga Zsófia name and portrait must remain intact in ServiceLandingPage.tsx'
+  );
+});
+
